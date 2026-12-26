@@ -2,3 +2,44 @@
 
 @media(max-width:600px){.expression-pictures{grid-template-columns:1fr}.expression-pictures img{max-height:240px}.expression-entry strong{font-size:18px}}
 .expression-entry{display:block}.expression-course-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}.expression-course-list .secondary{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;padding:18px;min-width:0;background:#fffaf0}.expression-course-list small{font-size:12px;color:#677b64}.expression-course-list strong{font-size:19px}.expression-course-list span{font-size:13px;font-weight:400;line-height:1.5}.expression-course-list b{font-size:14px;margin-top:auto;color:#426e51}@media(max-width:900px){.expression-course-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.expression-course-list{grid-template-columns:1fr}.expression-course-list .secondary{padding:14px}.expression-course-list strong{font-size:18px}}
+
+/* Oral practice is optional. Keep the recording control reachable while viewing the pictures. */
+#story-settings, #story-editor {
+  margin: 16px 0;
+  padding: 16px 20px;
+  border: 1px solid #cadac3;
+  border-radius: 18px;
+  background: #eff5e9;
+  scroll-margin: 92px 0 calc(var(--lesson-dock-height, 90px) + 18px);
+}
+#story-settings [hidden] { display:none!important }
+#story-settings summary, .story-row label { font-size:18px; font-weight:700; cursor:pointer }
+#story-settings h3 { margin:16px 0 0; border-top:1px solid #cddcc6; padding-top:14px }
+#story-settings p, #story-editor p, #story-editor small { color:#496354; font-size:14px; line-height:1.6; margin:10px 0 }
+#story-editor small { display:block; margin-bottom:0 }
+#story-settings .dialog-actions { margin-top:12px }
+#story-settings .secondary, #story-type, #story-submit { padding:10px 14px; min-height:44px }
+#story-submit, #key-enable { background:var(--forest); color:white }
+#story-settings .story-option, .story-row { display:flex; gap:10px; align-items:center; min-height:44px }
+#story-settings .story-option { margin-top:8px; font-weight:600 }
+.story-option input { width:20px; height:20px; accent-color:var(--forest); flex-shrink:0 }
+.story-row { justify-content:space-between; flex-wrap:wrap }
+.story-secret, #story-text {
+  display:block; font:inherit; font-size:17px; width:100%; line-height:1.6; padding:10px 12px;
+  border:1px solid #a1b6a4; background:var(--paper); border-radius:12px; color:var(--ink); resize:vertical;
+}
+.story-secret { margin-top:6px }
+#story-text:focus, .story-secret:focus { outline:3px solid #458667; outline-offset:1px }
+#story-mic { gap:8px; line-height:1.2; min-height:52px; background:#e7f1dd; border-color:#bed2af }
+#story-mic[aria-pressed=true] { background:#a13827; color:white; border-color:#a13827 }
+.expression-review li strong { display:inline-block; font-size:14px; margin-right:10px; padding:3px 9px; background:#fffdf6; border-radius:8px }
+.expression-review li { line-height:1.6 }
+#story-tip { font-weight:600 }
+#expression-skip { margin-top:14px; text-decoration:underline }
+@media(max-width:600px) {
+  #story-editor, #story-settings { padding:12px }
+  #story-mic, #expression-done { font-size:15px; padding:10px 12px; gap:5px }
+  #story-mic { flex:1 }
+  .expression-tools { gap:6px }
+  .expression-tools .secondary { font-size:14px; padding:10px 12px }
+}
