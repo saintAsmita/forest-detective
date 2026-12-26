@@ -8,7 +8,7 @@ function mathSymbol(code){
 }
 function trainBoard(){
  const l=lessons[step];let main='';
- if(l.type==='matrix')main=`<div class="ticket-matrix" aria-label="两行三列的票卡表">${l.cells.map((code,i)=>`<div class="signal-cell ${code===null?'blank':''}" aria-label="第${Math.floor(i/3)+1}行第${i%3+1}列">${code!==null?mathSymbol(code):solved?mathSymbol(l.answer[0]):'<span class="question-mark">?</span>'}</div>`).join('')}</div>`;
+ if(l.type==='matrix')main=`<div class="ticket-matrix" aria-label="两行三列的图卡墙">${l.cells.map((code,i)=>`<div class="signal-cell ${code===null?'blank':''}" aria-label="第${Math.floor(i/3)+1}行第${i%3+1}列">${code!==null?mathSymbol(code):solved?mathSymbol(l.answer[0]):'<span class="question-mark">?</span>'}</div>`).join('')}</div>`;
  else main=`<div class="signal-instruction"><span>${l.type==='repair'?'检查每一个位置':'从左往右看 →'}</span><span>${l.type==='slots'?'补齐两个空位':l.type==='count'?'观察光点数量':'观察图案'}</span></div><div class="signal-strip ${l.type==='count'?'count-strip':''} ${l.sequence.length>6?'long-pattern':''}">${l.sequence.map((original,i)=>{
   let code=original;if(l.type==='slots'&&code===null)code=placements[i]??null;if(l.type==='repair'&&solved&&i===l.repairIndex)code=l.repairValue;if(solved&&code===null)code=l.type==='count'?Number(l.answer[0]):l.answer[0];
   const content=code===null?'<span class="question-mark">?</span>':mathSymbol(code);
@@ -19,7 +19,7 @@ function trainBoard(){
   return `<div class="${klass}" aria-label="${label}">${content}<small>${i+1}</small></div>`;
  }).join('')}</div>`;
  if(l.type!=='repair')main+=`<div class="signal-options" aria-label="可选择的图案">${l.options.map(code=>`<button class="signal-option ${selected.has(String(code))?'selected':''}" data-choice="${code}" aria-pressed="${selected.has(String(code))}" aria-label="${mathLabel(code)}">${mathSymbol(code)}</button>`).join('')}</div>${l.type==='slots'?'<p class="signal-legend">选一盏灯 → 点空位，或直接拖进去</p>':''}`;
- if(solved)main+='<p class="train-scene-caption">✓ 这一段信号已经点亮</p>';
+ if(solved)main+='<p class="train-scene-caption">✓ 花园里又亮起了一串灯</p>';
  return main;
 }
 function fillSignalSlot(index,choice){
