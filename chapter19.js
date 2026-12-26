@@ -3,6 +3,7 @@ window.SPROUT_CHAPTER={
   "id": "sprout",
   "number": "019",
   "track": "expression",
+  "expressionLevel": 2,
   "name": "小种子醒来了",
   "subtitle": "表达篇 · 讲述经历 · 变化与感受",
   "title": "小种子醒来了<br><span>把想法说清楚。</span>",
@@ -154,6 +155,7 @@ window.SPROUT_CHAPTER={
       "success": "谢谢你来讲。看看回顾问题，有没有想补充的？"
     },
     {
+      "reviewKinds": ["self", "ai"],
       "title": "我也等到过",
       "short": "联系自己的经历 · 可选挑战",
       "panels": [

@@ -127,6 +127,7 @@ window.SANDWICH_CHAPTER={
       "success": "谢谢你把想法说出来。看看回顾问题，还有什么想补充的？"
     },
     {
+      "reviewKinds": ["family", "ai"],
       "title": "教朋友做一次",
       "short": "完整步骤说明",
       "panels": [

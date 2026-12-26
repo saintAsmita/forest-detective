@@ -2,11 +2,12 @@
 
 function expressionPanel(n) {
   const c = currentChapter(), names = c.panelNames || ['小桥边的相遇','松松想回家','一起撑伞过桥','到家后道谢'];
-  return `<figure><img src="${c.panelRoot || './assets/expression-'}${n}.svg" alt="${names[n-1]}"/><figcaption><span>${n}</span>${names[n-1]}</figcaption></figure>`;
+  return `<figure><img src="${c.panelRoot || './assets/expression-'}${n}.svg" alt="${names[n-1]}"/><figcaption ${lessons[step].observeFirst?'hidden':''}><span>${n}</span>${names[n-1]}</figcaption></figure>`;
 }
 
 function renderExpression() {
   const c = currentChapter(), l = lessons[step];
+  const localMarks = {family:'和家人确认', self:'自己想一想', extra:'想说再说'};
   let reviewed = false;
   $('#main').innerHTML = `
   <div class="lesson-head">
@@ -21,8 +22,14 @@ function renderExpression() {
       <div><div class="eyebrow">小小讲述家 · ${l.short}</div><h1>${l.title}</h1><p>${l.question}</p></div>
       <button class="listen" id="listen">♫ 听任务</button>
     </div>
-    <div class="expression-pictures ${l.panels.length===1?'single':''}">${l.panels.map(expressionPanel).join('')}</div>
+    ${l.clueText?`<aside class="story-clue"><button class="secondary" id="clue-listen">♫ 听这段线索</button><p>${l.clueText}</p></aside>`:''}
+    <div id="picture-strip" class="expression-pictures ${l.panels.length===1?'single':''}">${l.panels.map(expressionPanel).join('')}</div>
+    ${l.observeFirst?'<button id="picture-caption" aria-controls="picture-strip" aria-expanded="false" class="back">看看图画说明</button>':''}
     <p class="expression-instruction">${l.instruction}</p>
+    ${l.contextOptions?`<fieldset class="story-context"><legend>${l.contextPrompt}</legend>
+      ${l.contextOptions.map((opt,i)=>`<label><input type="radio" name="story-context" value="${i}"><span>${opt}</span></label>`).join('')}
+      <small>请 AI 点评前选一项。和家人玩时可以直接说。</small>
+    </fieldset>`:''}
     <div class="expression-tools">
       ${step>=2?'<button class="secondary" id="story-listen">♫ 听完整故事</button>':''}
       <button class="hint" id="hint">☼ 给我一点提示</button>
@@ -37,7 +44,7 @@ function renderExpression() {
         <button id="story-submit" class="secondary">请 AI 点评</button>
         <button id="story-settings-link" class="back">家长设置</button>
       </div>
-      <small>点评会把本题材料和文字发给 DeepSeek。请家长先检查，别写真实姓名、学校或住址。</small>
+      <small>点评会把本题材料${l.contextOptions?'、所选项':''}和文字发给 DeepSeek。请家长先检查，别写真实姓名、学校或住址。</small>
     </section>
     <section class="expression-review" id="expression-review" aria-live="polite" hidden>
       <h2 id="review-title"></h2>
@@ -59,7 +66,7 @@ function renderExpression() {
       </button>
       <button class="primary" id="expression-done">我说好了 →</button>
     </div>
-    ${step===5?'<button class="back" id="expression-skip">跳过挑战，完成这一课</button>':''}
+    ${step===5?'<button class="back" id="expression-skip">先跳过挑战，听结局</button>':''}
     <details class="expression-parent"><summary>陪伴小贴士</summary>
       <p>${c.parentTip||'先听孩子说完，再追问一处，比如：她是怎么帮助松松的？'}不要求背示范，不因停顿或说法不同判错。完成标记只表示走过练习流程。</p>
     </details>
@@ -81,8 +88,10 @@ function renderExpression() {
     $('#feedback').hidden = true;
     $('#review-title').textContent = result ? 'AI 点评 · ' + result.headline : '想一想，有没有想补充的？';
     review.querySelectorAll('li strong').forEach((mark,i) => {
-      mark.hidden = !result;
-      mark.textContent = result ? result.marks[i] : '';
+      const label = localMarks[l.reviewKinds?.[i]] || result?.marks[i] || '';
+      mark.hidden = !label;
+      mark.textContent = label;
+      mark.classList.toggle('local-mark',Boolean(localMarks[l.reviewKinds?.[i]]));
     });
     const index = result?.hintIndex ?? -1;
     $('#story-tip').hidden = $('#story-hint').hidden = index < 0;
@@ -93,6 +102,13 @@ function renderExpression() {
   }
   $('#back').onclick = home;
   $('#listen').onclick = () => speak('q'+step);
+  if (l.clueText) $('#clue-listen').onclick = () => speak('clue');
+  if (l.observeFirst) $('#picture-caption').onclick = e => {
+    const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
+    e.currentTarget.setAttribute('aria-expanded',String(open));
+    e.currentTarget.textContent = open ? '收起图画说明' : '看看图画说明';
+    document.querySelectorAll('#picture-strip figcaption').forEach(el => el.hidden = !open);
+  };
   $('#hint').onclick = hint;
   if ($('#story-listen')) $('#story-listen').onclick = () => speak('story');
   $('#example-listen').onclick = () => { $('#expression-example').hidden = false; speak('e'+step); };
@@ -105,9 +121,15 @@ function renderExpression() {
     StoryCoach.pause();
     if (!reviewed) return showReview();
     progress().completed = Math.max(progress().completed,step+1);
+    if (step === 5) delete progress().challengeSkipped;
     save();
     if (step===5) ending(); else start(step+1);
   };
-  if ($('#expression-skip')) $('#expression-skip').onclick = () => { progress().completed=6; save(); ending(); };
+  if ($('#expression-skip')) $('#expression-skip').onclick = () => {
+    // A replay never takes away a previously completed challenge.
+    if (progress().completed === 5) progress().challengeSkipped = true;
+    save();
+    ending();
+  };
   StoryCoach.attach(c,l,showReview,clearReview);
 }

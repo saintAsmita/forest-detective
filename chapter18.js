@@ -3,6 +3,7 @@ window.HELP_CHAPTER={
   "id": "help",
   "number": "018",
   "track": "expression",
+  "expressionLevel": 2,
   "name": "风筝挂住了",
   "subtitle": "表达篇 · 清楚求助 · 对话与确认",
   "title": "风筝挂住了<br><span>把想法说清楚。</span>",
@@ -32,6 +33,7 @@ window.HELP_CHAPTER={
   "endingQuestion": "今天练习的说法，你想在什么时候用一用？",
   "lessons": [
     {
+      "observeFirst": true,
       "title": "发生了什么事",
       "short": "说明遇到的困难",
       "panels": [
@@ -103,6 +105,10 @@ window.HELP_CHAPTER={
       "success": "谢谢你来讲。看看回顾问题，有没有想补充的？"
     },
     {
+      "contextPrompt": "大树问的是哪一句？",
+      "contextOptions": ["风筝是什么颜色的？", "风筝在哪里？", "是红色的风筝吗？"],
+      "reviewKinds": ["family", "ai"],
+      "assessmentNote": "根据所选问题检查内容，颜色是红色，位置是小桥旁的树上。若问是不是红色，只说是也可以。",
       "title": "你问，我来答",
       "short": "回应与确认",
       "panels": [
@@ -152,6 +158,7 @@ window.HELP_CHAPTER={
       "success": "谢谢你来讲。看看回顾问题，有没有想补充的？"
     },
     {
+      "reviewKinds": ["ai", "extra"],
       "title": "谢谢你的帮助",
       "short": "具体道谢 · 可选挑战",
       "panels": [

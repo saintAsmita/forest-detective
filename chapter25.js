@@ -129,6 +129,7 @@ window.MESSAGE_CHAPTER={
       "success": "谢谢你把想法说出来。看看回顾问题，还有什么想补充的？"
     },
     {
+      "reviewKinds": ["ai", "family"],
       "title": "听懂后确认",
       "short": "复述确认",
       "panels": [

@@ -32,6 +32,7 @@ window.FOOTPRINTS_CHAPTER={
   "endingQuestion": "你觉得哪一句话帮助朋友听得更明白？",
   "lessons": [
     {
+      "observeFirst": true,
       "title": "我亲眼看见",
       "short": "描述事实",
       "panels": [
@@ -153,6 +154,8 @@ window.FOOTPRINTS_CHAPTER={
       "success": "谢谢你把想法说出来。看看回顾问题，还有什么想补充的？"
     },
     {
+      "reviewKinds": ["ai", "extra"],
+      "assessmentNote": "说清现在还不知道脚印是谁的就足够。无需另提调查办法。",
       "title": "还不知道也能说",
       "short": "不确定性 · 可选挑战",
       "panels": [
@@ -167,7 +170,7 @@ window.FOOTPRINTS_CHAPTER={
       ],
       "review": [
         "我如实说了不知道吗？",
-        "我提出了解方法吗？"
+        "想继续查一查，可以问谁呢？"
       ],
       "example": "我们发现一串脚印通向小屋，还不知道是谁的，准备问问刚才经过的朋友。",
       "type": "expression",

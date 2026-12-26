@@ -56,6 +56,7 @@ window.INTERVIEW_CHAPTER={
       "success": "谢谢你把想法说出来。看看回顾问题，还有什么想补充的？"
     },
     {
+      "clueText": "大树说，我每天先看土，再决定要不要浇水。",
       "title": "听出关键回答",
       "short": "抓住重点",
       "panels": [
@@ -63,7 +64,7 @@ window.INTERVIEW_CHAPTER={
         3
       ],
       "question": "大树说“先看土再决定”，你听懂了哪一点？",
-      "instruction": "先听故事，用自己的话说关键做法。",
+      "instruction": "听听大树的回答，用自己的话说说他会怎么做。",
       "hints": [
         "他不是一看到花就马上浇水。",
         "先看看土的情况，再决定。"
@@ -153,6 +154,7 @@ window.INTERVIEW_CHAPTER={
       "success": "谢谢你把想法说出来。看看回顾问题，还有什么想补充的？"
     },
     {
+      "reviewKinds": ["family", "ai"],
       "title": "采访身边的人",
       "short": "迁移追问 · 可选挑战",
       "panels": [

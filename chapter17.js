@@ -3,6 +3,7 @@ window.TREASURE_CHAPTER={
   "id": "treasure",
   "number": "017",
   "track": "expression",
+  "expressionLevel": 1,
   "name": "我的小小宝贝",
   "subtitle": "表达篇 · 介绍物品 · 特征与用途",
   "title": "我的小小宝贝<br><span>把想法说清楚。</span>",

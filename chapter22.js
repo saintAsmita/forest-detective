@@ -150,6 +150,8 @@ window.LOSTCUP_CHAPTER={
       "success": "谢谢你把想法说出来。看看回顾问题，还有什么想补充的？"
     },
     {
+      "reviewKinds": ["ai", "family"],
+      "assessmentNote": "黄色或叶子单独就能确定另一个杯子。只说蓝色或星星仍有两只符合。",
       "title": "让家人指一指",
       "short": "迁移描述 · 可选挑战",
       "panels": [
@@ -162,8 +164,8 @@ window.LOSTCUP_CHAPTER={
         "用两个能区别的特点来描述。"
       ],
       "review": [
-        "家人能根据我的话找到吗？",
-        "没找到时我愿意补充吗？"
+        "我说的特点能让人分清是哪只杯子吗？",
+        "家人指对了吗？需要再补充什么？"
       ],
       "example": "我要找黄色的杯子，上面有一颗星星。",
       "type": "expression",

@@ -3,6 +3,7 @@ window.CHOICE_CHAPTER={
   "id": "choice",
   "number": "020",
   "track": "expression",
+  "expressionLevel": 3,
   "name": "野餐去哪里",
   "subtitle": "表达篇 · 表达观点 · 理由与商量",
   "title": "野餐去哪里<br><span>把想法说清楚。</span>",
@@ -32,6 +33,7 @@ window.CHOICE_CHAPTER={
   "endingQuestion": "今天练习的说法，你想在什么时候用一用？",
   "lessons": [
     {
+      "reviewKinds": ["ai", "self"],
       "title": "我会选这里",
       "short": "说出选择",
       "panels": [
@@ -56,6 +58,8 @@ window.CHOICE_CHAPTER={
       "success": "谢谢你来讲。看看回顾问题，有没有想补充的？"
     },
     {
+      "contextPrompt": "你选的是哪里？",
+      "contextOptions": ["树荫下", "小桥旁"],
       "title": "理由藏在图里",
       "short": "用具体特点说明",
       "panels": [
@@ -105,6 +109,7 @@ window.CHOICE_CHAPTER={
       "success": "谢谢你来讲。看看回顾问题，有没有想补充的？"
     },
     {
+      "reviewKinds": ["family", "ai"],
       "title": "不同意也能好好说",
       "short": "回应朋友的意见",
       "panels": [
@@ -128,6 +133,7 @@ window.CHOICE_CHAPTER={
       "success": "谢谢你来讲。看看回顾问题，有没有想补充的？"
     },
     {
+      "reviewKinds": ["ai", "family"],
       "title": "一起想个办法",
       "short": "提出商量的方案",
       "panels": [
@@ -154,6 +160,7 @@ window.CHOICE_CHAPTER={
       "success": "谢谢你来讲。看看回顾问题，有没有想补充的？"
     },
     {
+      "reviewKinds": ["ai", "family"],
       "title": "换件事来商量",
       "short": "生活中的选择 · 可选挑战",
       "panels": [

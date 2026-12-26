@@ -149,6 +149,7 @@ window.RULES_CHAPTER={
       "success": "谢谢你把想法说出来。看看回顾问题，还有什么想补充的？"
     },
     {
+      "reviewKinds": ["ai", "family"],
       "title": "商量一条新规则",
       "short": "共同制定 · 可选挑战",
       "panels": [

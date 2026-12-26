@@ -127,6 +127,8 @@ window.BLOCKS_CHAPTER={
       "success": "谢谢你把想法说出来。看看回顾问题，还有什么想补充的？"
     },
     {
+      "reviewKinds": ["ai", "extra"],
+      "assessmentNote": "清楚表达暂时想休息或晚点再玩也成立，无需立即提出解决办法。",
       "title": "商量再开始",
       "short": "整合感受与请求",
       "panels": [
@@ -141,7 +143,7 @@ window.BLOCKS_CHAPTER={
       ],
       "review": [
         "我表达了需要吗？",
-        "我的办法能避免再次碰倒吗？"
+        "等准备好了，怎样让桥不再被碰倒呢？"
       ],
       "example": "我还有点难过。我想先把球收进篮子，免得又碰到桥，然后我们一起搭。",
       "type": "expression",

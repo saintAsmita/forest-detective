@@ -1,6 +1,6 @@
 'use strict';
 window.EXPRESSION_CHAPTER={
- id:'expression',number:'016',name:'一把伞，两位朋友',subtitle:'表达篇 · 看图说话与复述',
+ id:'expression',expressionLevel:1,number:'016',name:'一把伞，两位朋友',subtitle:'表达篇 · 看图说话与复述',
  title:'看见一个故事，<br><span>用你的话讲出来。</span>',description:'和绒绒、松松一起走过雨天。<br>看图说清楚，再把完整的故事讲给家人听。',
  image:'./assets/expression-3.svg',imageAlt:'绒绒和松松在小桥上共撑一把红伞',tag:'表达篇 · 第 1 课 ☂',
  audioRoot:'./assets/audio/expression/',audioExtension:'wav',"audioReady":true,
@@ -13,6 +13,6 @@ window.EXPRESSION_CHAPTER={
   {title:'听一个完整故事',short:'困难 · 办法',symbol:'♫',type:'expression',panels:[1,2,3,4],question:'松松遇到什么困难？绒绒怎么帮他？',instruction:'先点“听完整故事”，再用自己的话说说。',story:'四幅画，藏着一件完整的事。',clues:[],hints:['看第二幅图：松松没有伞，可是他想去哪里？','再看第三幅图：绒绒把伞放在哪里？两位朋友怎样过桥？'],review:['我说了松松遇到的困难吗？','我说了绒绒帮助他的办法吗？'],example:'松松没带伞，想回家又怕淋雨。绒绒请他一起撑伞，陪他走过小桥。',success:'你已经尝试讲出困难和办法。还有想补充的地方吗？'},
   {title:'为什么，后来呢',short:'把原因和结果连起来',symbol:'↗',type:'expression',panels:[2,3,4],question:'他们为什么共用一把伞？后来怎样了？',instruction:'把前后的事情连起来说，不用和示范一模一样。',story:'一把伞，把两位朋友连在了一起。',clues:[],hints:['想想：如果松松一个人走进雨里，会怎样？','可以从“松松没有带伞”说起，再讲他们怎么走，最后到了哪里。'],review:['我说清楚为什么一起撑伞了吗？','我说到了最后的结果吗？'],example:'松松没有伞，怕回家时淋雨，所以绒绒和他一起撑伞。后来，他们一起到了松松家门口。',success:'原因和结果可以有不同的说法。想补充就再说一次吧。'},
   {title:'我来讲整个故事',short:'开头 · 经过 · 结尾',symbol:'▤',type:'expression',panels:[1,2,3,4],question:'给没听过这个故事的人，完整讲一遍吧。',instruction:'四幅图一直陪着你。忘了也可以回头看。',story:'这一次，由你做讲述家。',clues:[],hints:['从第一幅图开始：发生了什么？松松遇到了什么困难？','接着讲绒绒想到的办法，最后讲两位朋友到了哪里。'],review:['我讲到了遇到的困难吗？','我讲到了办法和结果吗？'],example:'下雨了，绒绒撑着伞来到小桥边。她看见松松没带伞，站在树下，想回家又怕淋雨。绒绒邀请他一起撑伞，陪他走过小桥。到了家门口，松松谢谢了绒绒。',success:'谢谢你讲完整个故事。看看图片，还有没有想告诉听众的事情？'},
-  {title:'如果我是松松',short:'换个身份说 · 可选挑战',symbol:'☆',type:'expression',panels:[1,2,3,4],question:'如果你是松松，回家后会怎样讲？',instruction:'从“今天，我……”开始。也可以跳过挑战，结束这一课。',story:'换一个身份，同一件事会怎样讲呢？',clues:[],hints:['这次你就是松松。说“我没带伞”，不用说“松松没带伞”。','说说谁帮助了你、她怎么帮助你。最后可以补一句你的感受或感谢。'],review:['我用松松的身份讲了吗？','我想补一句什么感受或感谢？'],example:'今天，我没带伞，被雨挡在了树下。绒绒邀请我一起撑伞，陪我回家。我很开心，也很感谢她。',success:'谢谢你尝试换一个身份讲述。也欢迎把自己的经历讲给家人听。'}
+  {reviewKinds:['ai','extra'],title:'如果我是松松',short:'换个身份说 · 可选挑战',symbol:'☆',type:'expression',panels:[1,2,3,4],question:'如果你是松松，回家后会怎样讲？',instruction:'从“今天，我……”开始。也可以跳过挑战，结束这一课。',story:'换一个身份，同一件事会怎样讲呢？',clues:[],hints:['这次你就是松松。说“我没带伞”，不用说“松松没带伞”。','说说谁帮助了你、她怎么帮助你。最后可以补一句你的感受或感谢。'],review:['我用松松的身份讲了吗？','我想补一句什么感受或感谢？'],example:'今天，我没带伞，被雨挡在了树下。绒绒邀请我一起撑伞，陪我回家。我很开心，也很感谢她。',success:'谢谢你尝试换一个身份讲述。也欢迎把自己的经历讲给家人听。'}
  ]
 };

@@ -6,3 +6,24 @@ body[data-screen=lesson]{padding-bottom:calc(var(--lesson-dock-height,100px) + 2
 #close-parent{flex-shrink:0}
 @media(min-width:761px) and (max-height:900px){body[data-screen=home] .hero{min-height:300px}body[data-screen=home] .hero-copy{padding:25px 30px}body[data-screen=home] .hero-art{min-height:300px}body[data-screen=home] .hero h1{font-size:38px}body[data-screen=home] .hero-copy p{margin:14px 0 20px}body[data-screen=lesson] .topbar{min-height:80px}}
 @media(max-width:760px){.course-types>button{flex-direction:column;align-items:flex-start;padding:14px;gap:6px}.course-types strong{font-size:18px}.course-types span{font-size:12px}.course-catalogue{grid-template-columns:repeat(2,minmax(0,1fr))}.home-offline{flex-wrap:wrap;gap:0}.lesson-actionbar{padding:10px 16px calc(10px + env(safe-area-inset-bottom))!important;gap:10px}.expression-bottom.lesson-actionbar .primary{width:auto;flex:1}.lesson-actionbar p{display:none}body[data-screen=home] .hero-art{min-height:145px}body[data-screen=home] .hero-copy{padding:22px}body[data-screen=home] .hero h1{font-size:30px}body[data-screen=home] .hero-copy p{font-size:15px;margin:12px 0 18px}#course-picker{padding:18px}.course-choice{padding:13px}.course-choice strong{font-size:18px}}
+
+#skill-filters {display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+#skill-filters button {background:#f1f4e8; color:#2b5044; min-height:44px; font-size:15px; padding:8px 14px; border-radius:22px; border:1px solid #d3decf}
+#skill-filters [aria-pressed=true] {background:#d9edb7; border-color:#6a8843; color:#173e36; font-weight:700}
+#course-picker .course-choice span:first-of-type {color:#386248; font-weight:600}
+@media(max-width:600px){
+ #skill-filters {gap:6px; margin-top:12px}
+ #skill-filters button {font-size:14px; padding:7px 10px}
+ .course-filters button {font-size:15px; padding:10px 6px}
+ .course-catalogue {gap:8px}
+ .course-choice {min-width:0; gap:6px; padding:12px 10px; white-space:normal}
+ .course-choice strong {font-size:17px}
+ .course-choice b {font-size:14px}
+}
+@media(max-width:530px){
+ #skill-filters {display:grid; grid-template-columns:repeat(3,minmax(0,1fr))}
+ #skill-filters:has(button:nth-child(4):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #skill-filters button {padding-inline:3px}
+ .course-choice strong,.course-choice span {text-wrap:balance}
+ #course-picker .course-picker-note {font-size:13px;line-height:1.45}
+}

@@ -32,6 +32,7 @@ window.WINDMILL_CHAPTER={
   "endingQuestion": "你觉得哪一句话帮助朋友听得更明白？",
   "lessons": [
     {
+      "observeFirst": true,
       "title": "哪里不对劲",
       "short": "说清异常",
       "panels": [

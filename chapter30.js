@@ -32,13 +32,14 @@ window.STORYSHOW_CHAPTER={
   "endingQuestion": "你觉得哪一句话帮助朋友听得更明白？",
   "lessons": [
     {
+      "clueText": "绒绒和朋友们在树下准备故事会。绒绒带来书，松松准备座位，阿橙负责邀请朋友。",
       "title": "谁想做什么",
       "short": "故事开端",
       "panels": [
         1
       ],
       "question": "故事开始时，三位朋友分别在准备什么？",
-      "instruction": "说清共同目标，再挑每人的分工。",
+      "instruction": "听听故事开头，说说大家要做什么，各自怎么帮忙。",
       "hints": [
         "他们一起准备故事会。",
         "绒绒带书，松松准备座位，阿橙邀请朋友。"
