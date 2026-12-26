@@ -60,19 +60,43 @@ const StoryCoach = (() => {
     const editor = $('#story-editor'), area = $('#story-text'), mic = $('#story-mic');
     const note = $('#story-note'), submit = $('#story-submit'), done = $('#expression-done');
     const Engine = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const fallback = '可以点文字框，用键盘上的麦克风听写，也可以打字。';
+    const banner = $('#speech-state'), message = $('#speech-message'), keyboard = $('#speech-keyboard');
+    const android = /Android/i.test(navigator.userAgent);
+    const fallback = '点输入法上的麦克风听写，或直接打字。';
     const idle = '先核对文字，再点“请 AI 点评”。不想发给 AI，也可以自己检查。';
-    let recognition = null, request = null, speechTimer, stopTimer, assessed = false;
+    const reasons = {
+      'not-allowed':'浏览器未允许识别。检查网站和手机的麦克风权限。',
+      'service-not-allowed':'系统语音识别服务不可用。请用键盘听写。',
+      'network':'语音服务连接不上。可以换个网络或用键盘听写。',
+      'no-speech':'没听到声音。请靠近手机再试一次。',
+      'audio-capture':'无法收音，请检查麦克风权限或关闭正在录音的应用。',
+      'language-not-supported':'当前语音服务不支持中文。请用中文输入法听写。',
+      'aborted':'语音识别被中断了，可以重试。',
+      'not-started':'语音服务没有启动，请重试或用键盘听写。',
+      'empty':'识别已结束，没有收到文字。可以再试一次。',
+      'timeout':'语音服务没有回应，请重试或用键盘听写。',
+      'paused':'页面已暂停收音，需要时请再点讲述。'
+    };
+    let recognition = null, request = null, startTimer, speechTimer, stopTimer, assessed = false;
+    let starting = false, retry = false, heard = false, ready = false;
     const reveal = () => {
       editor.hidden = false;
-      editor.scrollIntoView({block:'nearest',behavior:'smooth'});
+      editor.scrollIntoView({block:'nearest',behavior:'instant'});
     };
+    function announce(text = '', code = '') {
+      banner.hidden = !text;
+      banner.dataset.kind = code ? 'error' : 'info';
+      keyboard.hidden = !code && !starting && !recognition;
+      retry = Boolean(code);
+      message.textContent = code ? text + ' (' + code + ')' : text;
+    }
     function controls() {
       const listening = Boolean(recognition);
       area.readOnly = listening;
-      mic.disabled = Boolean(request);
+      mic.disabled = Boolean(request || stopTimer);
       mic.setAttribute('aria-pressed', String(listening));
-      $('#mic-label').textContent = listening ? '结束讲述' : !Engine ? '听写或输入' : area.value ? '接着讲' : '开始讲述';
+      $('#mic-label').textContent = stopTimer ? '整理中…' : starting ? '取消启动' : listening ? '结束讲述' :
+        !Engine || !window.isSecureContext ? '听写或输入' : area.value ? '接着讲' : retry ? '重试讲述' : '开始讲述';
       for (const id of ['#listen','#clue-listen','#story-listen','#hint','#story-type','#example-listen','#story-hint']) {
         if ($(id)) $(id).disabled = listening;
       }
@@ -83,19 +107,28 @@ const StoryCoach = (() => {
       submit.disabled = listening || Boolean(request) || assessed || !area.value.trim();
       submit.textContent = request ? '正在读故事…' : assessed ? '已点评' : '请 AI 点评';
     }
-    function stopSpeech(message, scroll = true) {
+    function stopSpeech(code = '', scroll = true) {
       const previous = recognition;
       recognition = null;
+      starting = false;
+      clearTimeout(startTimer);
       clearTimeout(stopTimer);
       stopTimer = null;
       clearTimeout(speechTimer);
       if (previous) {
-        previous.onresult = previous.onerror = previous.onend = null;
+        previous.onstart = previous.onaudiostart = previous.onspeechstart = null;
+        previous.onresult = previous.onerror = previous.onnomatch = previous.onend = null;
         try { previous.abort(); } catch {}
+      }
+      if (code) {
+        announce(reasons[code] || '浏览器未能完成识别，请改用键盘听写。', code);
+        note.textContent = (area.value ? '已保留文字。' : '') + fallback;
+      } else {
+        announce(heard ? '已转成文字。可以核对、接着讲，或请 AI 点评。' : '');
+        note.textContent = area.value ? idle : fallback;
       }
       controls();
       if (scroll) reveal();
-      note.textContent = message || (area.value ? idle : '没听清，可以再讲一次。' + fallback);
     }
     function cancelRequest() {
       if (!request) return;
@@ -105,7 +138,8 @@ const StoryCoach = (() => {
       note.textContent = idle;
     }
     function pause() {
-      if (recognition) stopSpeech('讲述已暂停，核对一下文字吧。', false);
+      if (recognition) stopSpeech('paused', false);
+      else { announce(); controls(); }
       cancelRequest();
     }
     function reset() {
@@ -114,26 +148,38 @@ const StoryCoach = (() => {
       area.value = '';
       note.textContent = idle;
       editor.hidden = true;
+      announce();
       controls();
     }
     active = {pause,reset};
 
     function finishSpeech() {
       if (!recognition || stopTimer) return;
-      note.textContent = '正在整理刚才的话…';
+      if (starting) return stopSpeech();
+      announce('正在整理刚才的话…');
       const session = recognition;
-      stopTimer = setTimeout(() => { if (recognition === session) stopSpeech(); }, 2500);
-      try { session.stop(); } catch { stopSpeech(); }
+      stopTimer = setTimeout(() => {
+        if (recognition === session) stopSpeech(heard ? '' : 'empty');
+      }, 3000);
+      controls();
+      try { session.stop(); } catch { stopSpeech(heard ? '' : 'aborted'); }
     }
     function typing() {
-      reveal();
+      stopAudio();
+      if (recognition) stopSpeech('', false);
+      announce();
+      controls();
       note.textContent = fallback;
-      area.focus();
+      reveal();
+      // Keep focus inside the tap gesture so the phone can show its keyboard.
+      area.focus({preventScroll:true});
+      area.setSelectionRange(area.value.length, area.value.length);
+      area.scrollIntoView({block:'center',behavior:'instant'});
     }
-    mic.onclick = () => {
-      if (recognition) return finishSpeech();
+    function startSpeech() {
+      if (!mic.isConnected || recognition || request || document.hidden) return;
       if (!Engine || !window.isSecureContext) return typing();
-      if (!StorySettings.allowSpeech()) return StorySettings.open();
+      if (!StorySettings.allowSpeech()) return StorySettings.open(startSpeech);
       if (area.value.length >= area.maxLength) {
         reveal();
         note.textContent = '文字框已满，删掉一点再讲吧。';
@@ -143,42 +189,77 @@ const StoryCoach = (() => {
       clearReview();
       assessed = false;
       const before = area.value.trim();
+      heard = ready = false;
+      starting = true;
+      note.textContent = '如果浏览器询问，请允许使用麦克风。';
+      announce('正在启动语音识别，请稍等…');
+      // Keep the pictures in view until the child finishes speaking.
+      editor.hidden = false;
       try {
         const session = new Engine();
         recognition = session;
-        editor.hidden = false;
         session.lang = 'zh-CN';
-        session.continuous = true;
+        // Use one utterance per tap on Android. Preserve earlier phrases across taps.
+        session.continuous = !android;
         session.interimResults = true;
+        function listening() {
+          if (recognition !== session || stopTimer || ready) return;
+          clearTimeout(startTimer);
+          ready = true;
+          starting = false;
+          note.textContent = '听到的内容会显示在上面。';
+          announce(android ? '正在听，说完一句稍停。还想说就点“接着讲”。' : '正在听，慢慢讲。讲完点“结束讲述”。');
+          controls();
+        }
+        session.onstart = () => {
+          if (recognition !== session || ready || stopTimer) return;
+          starting = false;
+          announce('语音服务已启动，请开始讲述。');
+          controls();
+        };
+        session.onaudiostart = session.onspeechstart = listening;
         session.onresult = event => {
           if (recognition !== session) return;
-          // Interim hypotheses replace earlier ones. Never append the whole history twice.
-          const words = Array.from(event.results, r => r[0].transcript.trim()).join('');
+          listening();
+          const words = Array.from(event.results, r => r[0]?.transcript?.trim() || '').join('');
+          // Some Android engines send an empty event after an interim transcript.
+          if (!words) return;
+          heard = true;
           const text = [before, words].filter(Boolean).join(' ');
           area.value = text.slice(0, area.maxLength);
           area.scrollTop = area.scrollHeight;
+          if (!stopTimer) {
+            const chars = Array.from(words);
+            const preview = chars.length > 24 ? '…' + chars.slice(-24).join('') : words;
+            message.textContent = '听到了「' + preview + '」';
+          }
           if (text.length >= area.maxLength) finishSpeech();
         };
         session.onerror = event => {
           if (recognition !== session) return;
-          const reason = {
-            'not-allowed':'没有麦克风权限。','service-not-allowed':'这里暂时不能直接听写。',
-            'network':'语音服务连接不上。','no-speech':'刚才没听清。','audio-capture':'麦克风暂时不可用。'
-          }[event.error] || '语音识别暂时不可用。';
-          stopSpeech(reason + fallback);
+          const code = /^[a-z-]{1,32}$/.test(event.error || '') ? event.error : 'unknown';
+          stopSpeech(code);
         };
-        session.onend = () => { if (recognition === session) stopSpeech(); };
-        stopTimer = null;
-        note.textContent = '正在听，慢慢讲。讲完点“结束讲述”。';
+        session.onnomatch = () => { if (recognition === session) stopSpeech('empty'); };
+        session.onend = () => {
+          if (recognition === session) stopSpeech(heard ? '' : ready ? 'empty' : 'not-started');
+        };
         controls();
+        startTimer = setTimeout(() => {
+          if (recognition === session && !ready) stopSpeech('timeout');
+        }, 16000);
         speechTimer = setTimeout(finishSpeech, 120000);
         session.start();
-      } catch { stopSpeech(fallback); }
-    };
+      } catch (error) {
+        stopSpeech(error?.name === 'NotAllowedError' ? 'not-allowed' : 'not-started');
+      }
+    }
+    mic.onclick = () => recognition ? finishSpeech() : startSpeech();
+    keyboard.onclick = typing;
     $('#story-type').onclick = typing;
     $('#story-settings-link').onclick = StorySettings.open;
     $('#story-clear').onclick = () => { reset(); clearReview(); };
-    area.oninput = () => { assessed = false; cancelRequest(); clearReview(); controls(); note.textContent = idle; };
+    area.oninput = () => { announce(); assessed = false; cancelRequest(); clearReview(); controls(); note.textContent = idle; };
     const options = Array.from(document.querySelectorAll('input[name="story-context"]'));
     options.forEach(el => el.onchange = () => {
       assessed = false;
@@ -191,6 +272,8 @@ const StoryCoach = (() => {
     submit.onclick = async () => {
       const answer = area.value.trim();
       if (recognition || request || assessed || !answer) return;
+      announce();
+      controls();
       const context = lesson.contextOptions?.[options.findIndex(el=>el.checked)];
       if (lesson.contextOptions && !context) {
         note.textContent = '先选一项，让 AI 知道你在回答什么。';
@@ -199,7 +282,7 @@ const StoryCoach = (() => {
       }
       if (!navigator.onLine) { note.textContent = '现在离线，先自己检查吧。联网后可以再试。'; return; }
       if (!StorySettings.enabled()) return StorySettings.open();
-      if (/sk-[\w-]{12,}|\d{7,}|\S+@\S+\.\S+/.test(answer)) {
+      if (/\bsk-[\w-]+|\d{7,}|\S+@\S+\.\S+/.test(answer)) {
         note.textContent = '文字里可能有隐私信息，请家长检查并删去后再试。';
         return;
       }

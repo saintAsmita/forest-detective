@@ -65,3 +65,21 @@
   .story-clue {flex-direction:column; align-items:start; gap:8px}
   .story-clue p {font-size:16px}
 }
+
+/* The lesson dock stays visible even when Android dismisses its permission sheet. */
+#speech-state {flex:1 0 100%; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  color:#194b3d; background:#edf4e5; font-size:15px; line-height:1.5; padding:9px 12px; border-radius:14px}
+#speech-state[hidden],#speech-keyboard[hidden] {display:none}
+#speech-state:not([hidden]) + p {display:none}
+#speech-state[data-kind=error] {background:#fff1d4; color:#6c4013}
+#speech-message {overflow-wrap:anywhere}
+#speech-keyboard {flex:none; min-height:44px; padding:8px 11px; font-size:15px; background:#194b3d; color:white}
+#speech-confirm {background:#174839; color:#fff; padding:12px 16px; margin:0 0 10px}
+#old-key {margin:12px 0}
+#old-key summary {font-size:15px}
+#old-key .secondary {margin-top:10px}
+#story-text {scroll-margin:60px 0 calc(var(--lesson-dock-height,100px) + 14px)}
+@media(max-width:400px){
+  #speech-state {font-size:14px; padding:8px 10px}
+  #speech-keyboard {font-size:14px; padding:8px}
+}

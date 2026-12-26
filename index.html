@@ -22,22 +22,27 @@
     <summary>表达篇 · 语音和 AI 设置</summary>
     <label class="story-option"><input type="checkbox" id="allow-speech">本次允许使用中文语音识别</label>
     <p>点“开始讲述”才会打开麦克风。浏览器可能把声音发给系统的语音服务。游戏不保存录音。也可以用键盘听写或打字。</p>
+    <button class="secondary" id="speech-confirm" hidden>允许本次识别并开始讲述</button>
     <h3>DeepSeek 点评</h3>
     <p>请家长核对文字，删去姓名、学校等个人信息。点“请 AI 点评”才会把本题材料和文字直发给 DeepSeek，按你的 API 账户计费。判断仅供参考。</p>
-    <p class="note">请只在可信设备使用自己的专用密钥。网页直连时，设备上的调试工具或恶意脚本可能看到密钥。不要使用共享设备。</p>
+    <p class="note">只在自己的设备上保存。密钥以明文留在当前浏览器，同一网站的脚本或能使用此浏览器的人可能读取或使用它。游戏服务器不接收密钥。</p>
     <div id="key-setup">
       <label for="story-key">DeepSeek API Key</label>
-      <input id="story-key" class="story-secret" type="password" maxlength="256" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="只在本机输入">
-      <label class="story-option" id="remember-option"><input type="checkbox" id="remember-key">用口令加密保存在本机</label>
+      <input id="story-key" class="story-secret" type="password" maxlength="256" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="粘贴自己的 API Key">
+      <div class="dialog-actions">
+        <button class="secondary" id="key-enable">保存到本机并启用</button>
+        <button class="secondary" id="key-once">仅本次使用</button>
+      </div>
     </div>
-    <div id="key-phrase-box" hidden>
-      <label for="key-phrase">本机解锁口令（至少 10 个字符）</label>
-      <input class="story-secret" type="password" autocomplete="off" id="key-phrase" maxlength="128" placeholder="请使用独立口令">
-      <p class="note">口令不会保存。忘记口令时，请删除本机密钥后重新设置。</p>
-    </div>
+    <details id="old-key" hidden>
+      <summary>转用旧版已保存的密钥</summary>
+      <p>输入原口令一次即可改为免口令明文保存。也可以直接在上方填入 API Key 覆盖旧记录。</p>
+      <label for="old-pass">旧版口令</label>
+      <input class="story-secret" type="password" autocomplete="off" id="old-pass" maxlength="128">
+      <button class="secondary" id="key-convert">转为本机明文保存</button>
+    </details>
     <div class="dialog-actions">
-      <button class="secondary" id="key-enable">本次启用点评</button>
-      <button class="secondary" id="key-lock" hidden>锁定点评</button>
+      <button class="secondary" id="key-pause" hidden>暂停点评</button>
       <button class="secondary" id="key-forget" hidden>删除本机密钥</button>
     </div>
     <p role="status" id="key-status"></p>

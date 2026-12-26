@@ -59,8 +59,12 @@ function renderExpression() {
       <p class="expression-note">说法可以不同，事情讲清楚就好。</p>
     </section>
     <div class="expression-bottom">
+      <div id="speech-state" hidden>
+        <span id="speech-message" role="status" aria-live="polite"></span>
+        <button id="speech-keyboard" class="secondary" hidden>用键盘听写</button>
+      </div>
       <p>可以讲给家人听，也可以用语音转文字。</p>
-      <button class="secondary" id="story-mic" aria-pressed="false">
+      <button class="secondary" id="story-mic" aria-pressed="false" aria-describedby="speech-message">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>
         <span id="mic-label">开始讲述</span>
       </button>

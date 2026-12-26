@@ -3,29 +3,33 @@
 // Keep credentials separate from ForestProgress and the service worker cache.
 const StorySettings = (() => {
   const $ = id => document.getElementById(id);
-  const store = 'forest-expression-deepseek-v1';
-  const input = $('story-key'), phrase = $('key-phrase'), remember = $('remember-key');
-  const enable = $('key-enable'), dialog = $('parent-dialog'), settings = $('story-settings');
-  const canSave = Boolean(window.isSecureContext && window.crypto?.subtle);
+  const store = 'forest-expression-deepseek-device-v2';
+  const legacy = 'forest-expression-deepseek-v1';
+  const input = $('story-key'), oldPass = $('old-pass');
+  const dialog = $('parent-dialog'), settings = $('story-settings');
+  const confirmSpeech = $('speech-confirm');
   let key = '', generation = 0;
+  const valid = token => typeof token === 'string' && /^sk-[A-Za-z0-9_-]{1,253}$/.test(token);
 
-  function stored() {
-    try { return localStorage.getItem(store); } catch { return null; }
+  // New saves are explicit and browser-local. Never put the token back into the DOM.
+  function readDevice() {
+    if (!window.isSecureContext) return null;
+    try {
+      const saved = JSON.parse(localStorage.getItem(store));
+      return valid(saved?.token) ? saved : null;
+    } catch { return null; }
+  }
+  function oldRecord() {
+    try { return localStorage.getItem(legacy); } catch { return null; }
   }
 
+  // Only used when the owner explicitly imports an older, encrypted record.
   async function derive(pass, salt) {
     const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
     return crypto.subtle.deriveKey(
       {name:'PBKDF2', salt, iterations:600000, hash:'SHA-256'}, material,
       {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']
     );
-  }
-
-  async function seal(token, pass) {
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const data = await crypto.subtle.encrypt({name:'AES-GCM', iv}, await derive(pass, salt), new TextEncoder().encode(token));
-    return JSON.stringify({salt:[...salt], iv:[...iv], data:[...new Uint8Array(data)]});
   }
 
   async function unseal(raw, pass) {
@@ -38,82 +42,112 @@ const StorySettings = (() => {
   const status = message => { $('key-status').textContent = message; };
   function refresh() {
     generation++;
-    input.value = phrase.value = '';
-    remember.checked = false;
-    const saved = Boolean(stored());
-    $('key-setup').hidden = saved || Boolean(key);
-    $('remember-option').hidden = !canSave;
-    $('key-phrase-box').hidden = Boolean(key) || !saved;
-    enable.hidden = !window.isSecureContext || Boolean(key);
-    enable.disabled = false;
-    enable.textContent = saved ? '解锁点评' : '本次启用点评';
-    $('key-lock').hidden = !key;
-    $('key-forget').hidden = !saved;
+    input.value = oldPass.value = '';
+    const saved = readDevice(), old = Boolean(oldRecord());
+    const temporary = Boolean(key) && key !== saved?.token;
+    $('key-setup').hidden = Boolean(saved) || !window.isSecureContext;
+    $('old-key').hidden = !old || Boolean(saved) || !window.isSecureContext;
+    $('old-key').open = false;
+    $('key-convert').disabled = false;
+    $('key-pause').hidden = !key && !saved;
+    $('key-pause').textContent = temporary ? '关闭本次点评' : key ? '暂停点评' : '重新启用点评';
+    $('key-forget').hidden = !saved && !old;
     status(!window.isSecureContext ? '请用 HTTPS 打开游戏。' :
-      key ? '本次点评已开启。锁定或刷新页面后需重新启用。' :
-      saved ? '密钥已加密保存在这台设备上，请输入口令解锁。' :
-      '默认只在本页临时使用，刷新后清除。语音转写无需密钥。');
+      temporary ? '仅本次启用，刷新后清除。' :
+      key ? '密钥已记在本机，重开自动启用。点“请 AI 点评”才会调用。' :
+      saved ? '点评已暂停，密钥仍在本机。' :
+      old ? '有一份旧版密钥。可直接输入 API Key 保存，或使用原口令转存。' :
+      '尚未启用 AI 点评。语音转文字无需密钥。');
   }
-
-  remember.onchange = () => {
-    $('key-phrase-box').hidden = !remember.checked;
-    if (!remember.checked) phrase.value = '';
-    enable.textContent = remember.checked ? '加密保存并启用' : '本次启用点评';
-  };
-  enable.onclick = async () => {
-    if (!window.isSecureContext || key || enable.disabled) return;
-    const saved = stored(), persist = remember.checked, pass = phrase.value;
-    const token = input.value.trim();
-    if (!saved && !/^sk-[A-Za-z0-9_-]{12,253}$/.test(token)) return status('请检查 DeepSeek 密钥是否粘贴完整。');
-    if ((saved || persist) && pass.trim().length < 10) return status('请填写至少 10 个字符的独立口令。');
-    if (persist && pass === token) return status('请用不同于密钥的口令。');
-    const attempt = ++generation;
-    enable.disabled = true;
-    try {
-      const secret = saved ? await unseal(saved, pass) : token;
-      const encrypted = persist && !saved ? await seal(token, pass) : null;
-      if (attempt !== generation) return;
-      if (encrypted) localStorage.setItem(store, encrypted);
-      key = secret;
-      refresh();
-    } catch {
-      if (attempt !== generation) return;
-      phrase.value = '';
-      enable.disabled = false;
-      status(saved ? '解锁失败，请检查口令。' : '本机无法保存。可以取消勾选，仅本次启用。');
-    }
-  };
-
-  function lock() {
-    key = '';
-    StoryCoach.pause();
+  function restore() {
+    const saved = readDevice();
+    key = saved && !saved.paused ? saved.token : '';
     refresh();
   }
-  $('key-lock').onclick = lock;
+  function use(token, persist) {
+    if (!window.isSecureContext || !valid(token)) return status('请检查 DeepSeek API Key 是否粘贴完整。');
+    if (persist) {
+      try {
+        localStorage.setItem(store, JSON.stringify({token, paused:false}));
+      } catch {
+        return status('此浏览器无法保存，请改用“仅本次使用”。');
+      }
+      // Only retire the legacy copy after the new one has been written.
+      try { localStorage.removeItem(legacy); } catch {}
+    }
+    key = token;
+    refresh();
+  }
+  $('key-enable').onclick = () => use(input.value.trim(), true);
+  $('key-once').onclick = () => use(input.value.trim(), false);
+  $('key-convert').onclick = async () => {
+    const raw = oldRecord();
+    if (!raw || !oldPass.value) return status('请填写旧版口令，或直接重新输入 API Key。');
+    const attempt = ++generation;
+    $('key-convert').disabled = true;
+    try {
+      const secret = await unseal(raw, oldPass.value);
+      if (attempt === generation && raw === oldRecord()) use(secret, true);
+    } catch {
+      if (attempt === generation) status('未能解锁旧记录。也可以在上方直接输入 API Key。');
+    } finally {
+      if (attempt === generation) {
+        oldPass.value = '';
+        $('key-convert').disabled = false;
+      }
+    }
+  };
+  $('key-pause').onclick = () => {
+    StoryCoach.pause();
+    const saved = readDevice();
+    if (saved) {
+      try { localStorage.setItem(store, JSON.stringify({token:saved.token, paused:Boolean(key)})); }
+      catch { return status('未能更改本机设置。请检查浏览器存储权限。'); }
+    }
+    restore();
+  };
   $('key-forget').onclick = () => {
     if (!confirm('删除这台设备上保存的密钥并关闭点评？学习进度会保留。')) return;
-    lock();
-    try { localStorage.removeItem(store); refresh(); }
-    catch { status('已锁定，删除失败。请检查浏览器存储设置。'); }
+    StoryCoach.pause();
+    key = '';
+    try { localStorage.removeItem(store); localStorage.removeItem(legacy); refresh(); }
+    catch { refresh(); status('本页已关闭点评，删除失败。请检查浏览器存储设置。'); }
   };
   settings.addEventListener('toggle', () => { if (!settings.open) refresh(); });
   window.addEventListener('storage', event => {
-    if (event.key === store || event.key === null) lock();
+    if (event.key === store || event.key === legacy || event.key === null) {
+      StoryCoach.pause();
+      restore();
+    }
   });
   window.addEventListener('pagehide', () => {
     $('allow-speech').checked = false;
-    lock();
+    key = '';
+    refresh();
   });
-  dialog.addEventListener('close', refresh);
+  window.addEventListener('pageshow', e => { if (e.persisted) restore(); });
+  dialog.addEventListener('close', () => {
+    confirmSpeech.onclick = null;
+    confirmSpeech.hidden = true;
+    refresh();
+  });
   $('allow-speech').checked = false;
-  refresh();
+  restore();
 
   return {
     allowSpeech: () => $('allow-speech').checked,
     enabled: () => Boolean(key),
-    open() {
+    open(startSpeech) {
       parent();
       settings.open = true;
+      confirmSpeech.hidden = typeof startSpeech !== 'function';
+      if (!confirmSpeech.hidden) {
+        confirmSpeech.onclick = () => {
+          $('allow-speech').checked = true;
+          dialog.close();
+          startSpeech();
+        };
+      }
       settings.scrollIntoView({block:'start'});
     },
     async request(payload, signal) {
