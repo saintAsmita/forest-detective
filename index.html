@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.deepseek.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#163f37"><meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="森林侦探：为孩子设计的离线思维探险。十五章原创探险：观察、推理、找规律、规划路线。">
   <title>森林侦探 · 思维探险</title>
@@ -17,14 +17,12 @@
     <main id="main"></main>
     <footer><span>观察一下 · 想一想 · 试试看</span><span>每一个好问题，都值得慢慢想。</span></footer>
   </div>
-  <dialog id="parent-dialog" aria-labelledby="parent-title"><div class="dialog-top"><h2 id="parent-title">家长手册</h2><button class="icon-button" id="close-parent" aria-label="关闭家长手册">×</button></div><p>十五章分别练习观察推理、图形规律、路线规划、数量分配、多条件关系推理、两步变化、双条件分类、空间关系推理、礼物配对、行程规划、展墙布置、水渠连通、等量替换、花窗拼图和开关变化。表达篇现有十五课，每课六个任务，逐步练习看图说话、复述、邀请、准确描述、步骤说明、因果、转述、事实与猜想、商量、采访和完整讲述。语音转写和 AI 点评只用于表达篇，默认关闭。选课时可按能力筛选。表达篇的难度是选课建议。第六题可以跳过，进度会标明，随时可以补玩。孩子可以自己读，也可以点“听一听”。没有倒计时，提示不会扣奖励。</p>
+  <dialog id="parent-dialog" aria-labelledby="parent-title"><div class="dialog-top"><h2 id="parent-title">家长手册</h2><button class="icon-button" id="close-parent" aria-label="关闭家长手册">×</button></div><p>十五章分别练习观察推理、图形规律、路线规划、数量分配、多条件关系推理、两步变化、双条件分类、空间关系推理、礼物配对、行程规划、展墙布置、水渠连通、等量替换、花窗拼图和开关变化。表达篇现有十五课，每课六个任务，逐步练习看图说话、复述、邀请、准确描述、步骤说明、因果、转述、事实与猜想、商量、采访和完整讲述。只有表达篇提供文字输入和可选的 AI 点评。选课时可按能力筛选。表达篇的难度是选课建议。第六题可以跳过，进度会标明，随时可以补玩。孩子可以自己读，也可以点“听一听”。没有倒计时，提示不会扣奖励。</p>
   <details id="story-settings">
-    <summary>表达篇 · 语音和 AI 设置</summary>
-    <label class="story-option"><input type="checkbox" id="allow-speech">本次允许使用中文语音识别</label>
-    <p>点“开始讲述”才会打开麦克风。浏览器可能把声音发给系统的语音服务。游戏不保存录音。也可以用键盘听写或打字。</p>
-    <button class="secondary" id="speech-confirm" hidden>允许本次识别并开始讲述</button>
+    <summary>表达篇 · 听写和 AI 设置</summary>
+    <p>在表达题下方点“听写或打字”，再点手机键盘上的麦克风。游戏不申请麦克风权限，也不接收或保存录音。听写功能由输入法提供，可能需要联网或由输入法申请权限。</p>
     <h3>DeepSeek 点评</h3>
-    <p>请家长核对文字，删去姓名、学校等个人信息。点“请 AI 点评”才会把本题材料和文字直发给 DeepSeek，按你的 API 账户计费。判断仅供参考。</p>
+    <p>请家长核对文字，删去姓名、学校等个人信息。点“请 AI 点评”才会把题目和回答的文字直发给 DeepSeek，按你的 API 账户计费。点评只看文字，不评价声音或推测孩子的真实情绪。</p>
     <p class="note">只在自己的设备上保存。密钥以明文留在当前浏览器，同一网站的脚本或能使用此浏览器的人可能读取或使用它。游戏服务器不接收密钥。</p>
     <div id="key-setup">
       <label for="story-key">DeepSeek API Key</label>

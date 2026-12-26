@@ -33,12 +33,12 @@ function renderExpression() {
     <div class="expression-tools">
       ${step>=2?'<button class="secondary" id="story-listen">♫ 听完整故事</button>':''}
       <button class="hint" id="hint">☼ 给我一点提示</button>
-      <button class="secondary" id="story-type">键盘听写 / 打字</button>
     </div>
     <div class="feedback" id="feedback" role="status" hidden></div>
     <section id="story-editor" hidden>
-      <div class="story-row"><label for="story-text">我的讲述</label><button class="back" id="story-clear">清空重讲</button></div>
-      <textarea id="story-text" rows="3" autocomplete="off" spellcheck="false" maxlength="800" placeholder="在这里讲故事，识别错的字可以改。"></textarea>
+      <div class="story-row"><label for="story-text">我的讲述</label><button class="back" id="story-clear">清空重写</button></div>
+      <p id="story-guide">点键盘上的麦克风说话，也可以直接打字。</p>
+      <textarea id="story-text" rows="3" inputmode="text" autocomplete="off" spellcheck="false" maxlength="800" aria-describedby="story-guide" placeholder="把你的故事讲给我听吧……"></textarea>
       <p id="story-note" role="status"></p>
       <div class="story-row">
         <button id="story-submit" class="secondary">请 AI 点评</button>
@@ -59,14 +59,10 @@ function renderExpression() {
       <p class="expression-note">说法可以不同，事情讲清楚就好。</p>
     </section>
     <div class="expression-bottom">
-      <div id="speech-state" hidden>
-        <span id="speech-message" role="status" aria-live="polite"></span>
-        <button id="speech-keyboard" class="secondary" hidden>用键盘听写</button>
-      </div>
-      <p>可以讲给家人听，也可以用语音转文字。</p>
-      <button class="secondary" id="story-mic" aria-pressed="false" aria-describedby="speech-message">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>
-        <span id="mic-label">开始讲述</span>
+      <p>可以直接讲给家人听，也可以用键盘听写。</p>
+      <button class="secondary" id="story-type" aria-controls="story-editor" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M5 9h.5M9.5 9h.5M14 9h.5M18.5 9h.5M5 12.5h.5M9.5 12.5h.5M14 12.5h.5M18.5 12.5h.5M8 16h8"/></svg>
+        <span id="story-type-label">听写或打字</span>
       </button>
       <button class="primary" id="expression-done">我说好了 →</button>
     </div>

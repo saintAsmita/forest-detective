@@ -7,7 +7,6 @@ const StorySettings = (() => {
   const legacy = 'forest-expression-deepseek-v1';
   const input = $('story-key'), oldPass = $('old-pass');
   const dialog = $('parent-dialog'), settings = $('story-settings');
-  const confirmSpeech = $('speech-confirm');
   let key = '', generation = 0;
   const valid = token => typeof token === 'string' && /^sk-[A-Za-z0-9_-]{1,253}$/.test(token);
 
@@ -121,33 +120,18 @@ const StorySettings = (() => {
     }
   });
   window.addEventListener('pagehide', () => {
-    $('allow-speech').checked = false;
     key = '';
     refresh();
   });
   window.addEventListener('pageshow', e => { if (e.persisted) restore(); });
-  dialog.addEventListener('close', () => {
-    confirmSpeech.onclick = null;
-    confirmSpeech.hidden = true;
-    refresh();
-  });
-  $('allow-speech').checked = false;
+  dialog.addEventListener('close', refresh);
   restore();
 
   return {
-    allowSpeech: () => $('allow-speech').checked,
     enabled: () => Boolean(key),
-    open(startSpeech) {
+    open() {
       parent();
       settings.open = true;
-      confirmSpeech.hidden = typeof startSpeech !== 'function';
-      if (!confirmSpeech.hidden) {
-        confirmSpeech.onclick = () => {
-          $('allow-speech').checked = true;
-          dialog.close();
-          startSpeech();
-        };
-      }
       settings.scrollIntoView({block:'start'});
     },
     async request(payload, signal) {

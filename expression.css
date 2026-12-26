@@ -3,7 +3,7 @@
 @media(max-width:600px){.expression-pictures{grid-template-columns:1fr}.expression-pictures img{max-height:240px}.expression-entry strong{font-size:18px}}
 .expression-entry{display:block}.expression-course-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}.expression-course-list .secondary{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;padding:18px;min-width:0;background:#fffaf0}.expression-course-list small{font-size:12px;color:#677b64}.expression-course-list strong{font-size:19px}.expression-course-list span{font-size:13px;font-weight:400;line-height:1.5}.expression-course-list b{font-size:14px;margin-top:auto;color:#426e51}@media(max-width:900px){.expression-course-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.expression-course-list{grid-template-columns:1fr}.expression-course-list .secondary{padding:14px}.expression-course-list strong{font-size:18px}}
 
-/* Oral practice is optional. Keep the recording control reachable while viewing the pictures. */
+/* Text entry is optional. Dictation is handled by the device keyboard. */
 #story-settings, #story-editor {
   margin: 16px 0;
   padding: 16px 20px;
@@ -20,9 +20,7 @@
 #story-settings .dialog-actions { margin-top:12px }
 #story-settings .secondary, #story-type, #story-submit { padding:10px 14px; min-height:44px }
 #story-submit, #key-enable { background:var(--forest); color:white }
-#story-settings .story-option, .story-row { display:flex; gap:10px; align-items:center; min-height:44px }
-#story-settings .story-option { margin-top:8px; font-weight:600 }
-.story-option input { width:20px; height:20px; accent-color:var(--forest); flex-shrink:0 }
+.story-row { display:flex; gap:10px; align-items:center; min-height:44px }
 .story-row { justify-content:space-between; flex-wrap:wrap }
 .story-secret, #story-text {
   display:block; font:inherit; font-size:17px; width:100%; line-height:1.6; padding:10px 12px;
@@ -30,16 +28,15 @@
 }
 .story-secret { margin-top:6px }
 #story-text:focus, .story-secret:focus { outline:3px solid #458667; outline-offset:1px }
-#story-mic { gap:8px; line-height:1.2; min-height:52px; background:#e7f1dd; border-color:#bed2af }
-#story-mic[aria-pressed=true] { background:#a13827; color:white; border-color:#a13827 }
+#story-type { gap:8px; line-height:1.2; min-height:52px; background:#e7f1dd; border-color:#bed2af }
 .expression-review li strong { display:inline-block; font-size:14px; margin-right:10px; padding:3px 9px; background:#fffdf6; border-radius:8px }
 .expression-review li { line-height:1.6 }
 #story-tip { font-weight:600 }
 #expression-skip { margin-top:14px; text-decoration:underline }
 @media(max-width:600px) {
   #story-editor, #story-settings { padding:12px }
-  #story-mic, #expression-done { font-size:15px; padding:10px 12px; gap:5px }
-  #story-mic { flex:1 }
+  #story-type, #expression-done { font-size:15px; padding:10px 12px; gap:5px }
+  #story-type { flex:1 }
   .expression-tools { gap:6px }
   .expression-tools .secondary { font-size:14px; padding:10px 12px }
 }
@@ -66,20 +63,12 @@
   .story-clue p {font-size:16px}
 }
 
-/* The lesson dock stays visible even when Android dismisses its permission sheet. */
-#speech-state {flex:1 0 100%; display:flex; align-items:center; justify-content:space-between; gap:10px;
-  color:#194b3d; background:#edf4e5; font-size:15px; line-height:1.5; padding:9px 12px; border-radius:14px}
-#speech-state[hidden],#speech-keyboard[hidden] {display:none}
-#speech-state:not([hidden]) + p {display:none}
-#speech-state[data-kind=error] {background:#fff1d4; color:#6c4013}
-#speech-message {overflow-wrap:anywhere}
-#speech-keyboard {flex:none; min-height:44px; padding:8px 11px; font-size:15px; background:#194b3d; color:white}
-#speech-confirm {background:#174839; color:#fff; padding:12px 16px; margin:0 0 10px}
 #old-key {margin:12px 0}
 #old-key summary {font-size:15px}
 #old-key .secondary {margin-top:10px}
-#story-text {scroll-margin:60px 0 calc(var(--lesson-dock-height,100px) + 14px)}
-@media(max-width:400px){
-  #speech-state {font-size:14px; padding:8px 10px}
-  #speech-keyboard {font-size:14px; padding:8px}
+#story-editor #story-guide {margin:4px 0 10px; color:#214839; font-size:16px}
+#story-text {scroll-margin:40px 0 calc(var(--lesson-dock-height,90px) + 12px)}
+@media(max-width:360px) {
+  #story-type, #expression-done {padding-inline:7px; font-size:14px}
+  #story-type svg {width:18px}
 }
