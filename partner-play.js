@@ -25,34 +25,59 @@ window.PartnerPlay = (() => {
     return `<div class="partner-trail" aria-label="已经摆好的图卡">${Array.from({length:node.slots},(_,i)=>
       `${i===node.breakAt?'<i></i>':''}<span class="${i===node.trail.length?'current':''}" aria-label="第${i+1}格，${node.trail[i]?label(node.trail[i]):'空'}">${node.trail[i]?art(node.trail[i]):i+1}</span>`).join('')}</div>`;
   }
-  let speaking=null, cue='';
+  // Each pack holds separate, complete MP3s. Slice by bytes, never by a timer.
+  let cue='', active=null;
+  const files=new Map();
   function stop(){
-    if(!speaking)return;
-    speaking=null;
-    window.speechSynthesis?.cancel();
+    const playing=active;
+    active=null;
+    if(!playing)return;
+    playing.audio.onended=playing.audio.onerror=null;
+    playing.audio.pause();
+    if(playing.url)URL.revokeObjectURL(playing.url);
   }
-  function say(text,automatic=false){
+  function fileFor(path){
+    if(!files.has(path)){
+      const task=fetch(path,{credentials:'omit'}).then(response=>{
+        if(!response.ok)throw Error('file');
+        return response.blob();
+      }).catch(err=>{files.delete(path);throw err;});
+      files.set(path,task);
+    }
+    return files.get(path);
+  }
+  async function say(text,automatic=false){
     stop();
     if(!state.sound||!text)return;
-    const unavailable=()=>{
-      const note=$('#partner-voice-note');
-      if(note)note.hidden=false;
-      else if(!automatic)toast('这台设备暂时无法朗读，可以请家人读一读。');
-    };
+    const note=$('#partner-voice-note');
+    if(note)note.hidden=true;
+    const playing={audio:new Audio(),url:null};
+    active=playing;
+    function failed(err){
+      if(active!==playing)return;
+      stop();
+      const msg=err?.name==='NotAllowedError'?'点一下“听一听”就能播放配音。':'配音暂时无法播放，请联网重试或更新离线课程。';
+      if(note){note.textContent=msg;note.hidden=false;}
+      else if(!automatic||err?.name!=='AbortError')toast(msg);
+    }
     try{
-      const synth=window.speechSynthesis;
-      if(!synth||!window.SpeechSynthesisUtterance)return unavailable();
-      const voice=new SpeechSynthesisUtterance(text);
-      voice.lang='zh-CN';
-      voice.rate=.9;
-      const chinese=synth.getVoices().filter(v=>/^(zh[-_](CN|Hans)|cmn)/i.test(v.lang));
-      const chosen=chinese.find(v=>v.localService)||chinese[0];
-      if(chosen)voice.voice=chosen;
-      voice.onend=()=>{if(speaking===voice)speaking=null;};
-      voice.onerror=()=>{if(speaking===voice){speaking=null;unavailable();}};
-      speaking=voice;
-      synth.speak(voice);
-    }catch{speaking=null;unavailable();}
+      const clip=PartnerClips[text];
+      if(!clip)throw Error('missing');
+      const [name,offset,length]=clip;
+      const path='./assets/audio/partner/'+name;
+      const player=playing.audio;
+      player.onended=()=>{if(active===playing)stop();};
+      player.onerror=failed;
+      if(name.endsWith('.mp3'))player.src=path;
+      else{
+        const pack=await fileFor(path);
+        if(active!==playing)return;
+        if(pack.size<offset+length){files.delete(path);throw Error('incomplete');}
+        playing.url=URL.createObjectURL(pack.slice(offset,offset+length,'audio/mpeg'));
+        player.src=playing.url;
+      }
+      await player.play();
+    }catch(err){failed(err);}
   }
   function read(file,automatic){
     const c=currentChapter();
@@ -77,7 +102,7 @@ window.PartnerPlay = (() => {
       <div class="progress"><span style="width:${step/6*100}%"></span></div></div></div>
       <section class="partner-board">
         <div class="partner-title"><h1>${l.title}</h1><button class="listen" id="listen">♫ 听一听</button></div>
-        <div id="partner-voice-note" hidden>暂时无法朗读，可以请家人读一读。</div>
+        <div id="partner-voice-note" hidden>配音暂时无法播放，请联网重试。</div>
         <div id="partner-last" hidden></div><div class="partner-body"><div class="partner-scene">
           <div class="partner-glade"><img alt="" src="./assets/${c.friend}.png"><span>${name}</span></div>
           <div class="partner-bubble" aria-live="polite"><small id="partner-tag"></small><p id="partner-line"></p></div>
