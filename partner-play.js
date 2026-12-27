@@ -59,7 +59,9 @@ window.PartnerPlay = (() => {
   }
   async function say(text,automatic=false){
     stop();
-    if(!state.sound||!text||!PartnerLines.ready(currentChapter()))return;
+    if(!state.sound||!text)return;
+    const chapter=currentChapter();
+    if(chapter.track==='math'?!ForestMath.ready(chapter):!PartnerLines.ready(chapter))return;
     const note=$('#partner-voice-note');
     if(note)note.hidden=true;
     const playing={audio:new Audio(),url:null};
@@ -233,5 +235,5 @@ window.PartnerPlay = (() => {
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   window.addEventListener('pagehide',stop);
-  return {render,read,stop};
+  return {render,read,stop,say,art};
 })();

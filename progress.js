@@ -1,12 +1,12 @@
 'use strict';
 window.ForestProgress=(()=>{
- const ids=['carrots','train','mail','picnic','stage','lantern','garden','camp','gifts','delivery','museum','water','balance','mosaic','switches','expression','treasure','help','sprout','choice','invite','lostcup','sandwich','windmill','message','footprints','blocks','rules','interview','storyshow',...Object.keys(PartnerCourses)];
+ const ids=['carrots','train','mail','picnic','stage','lantern','garden','camp','gifts','delivery','museum','water','balance','mosaic','switches','expression','treasure','help','sprout','choice','invite','lostcup','sandwich','windmill','message','footprints','blocks','rules','interview','storyshow',...Object.keys(PartnerCourses),...Object.keys(ForestMath.all)];
  const version=ids.length;
  const empty=()=>({completed:0,mistakes:Array(6).fill(0),hints:Array(6).fill(0)});
  const validChapter=v=>v&&Number.isInteger(v.completed)&&v.completed>=0&&v.completed<=6&&['mistakes','hints'].every(k=>Array.isArray(v[k])&&v[k].length===6&&v[k].every(n=>Number.isInteger(n)&&n>=0&&n<=100000));
  const copy=(v,id)=>({
   completed:v.completed,mistakes:[...v.mistakes],hints:[...v.hints],
-  ...(ids.indexOf(id)>=15 && v.completed===5 && v.challengeSkipped===true ? {challengeSkipped:true} : {})
+  ...(ids.indexOf(id)>=15 && !ForestMath.all[id] && v.completed===5 && v.challengeSkipped===true ? {challengeSkipped:true} : {})
  });
  function normalize(v){
   if(!v||typeof v.sound!=='boolean')return null;

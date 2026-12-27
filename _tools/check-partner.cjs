@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const ctx=vm.createContext({});
 vm.runInContext('globalThis.window=globalThis;globalThis.self=globalThis;',ctx);
-for(const file of ['partner-adventures.js','partner-courses.js','partner-clips.js','navigation.js','progress.js','precache.js']){
+for(const file of ['partner-adventures.js','partner-courses.js','partner-clips.js','math-courses.js','navigation.js','progress.js','precache.js']){
   vm.runInContext(read(file),ctx,{filename:file});
 }
 const {PartnerCourses:courses,PartnerLines:voice,ForestProgress:progress}=ctx;
@@ -63,11 +63,11 @@ const missing=[...lines].filter(t=>!Object.hasOwn(clips,t));
 for(const [text,[name,offset,size]] of Object.entries(clips)){
   const file='./assets/audio/partner/'+name;
   assert(assets.has(file),file);
-  assert(lines.has(text),'Unreferenced recording: '+text);
+  assert(lines.has(text)||Object.values(ctx.ForestMath.all).some(c=>ctx.ForestMath.lines(c).includes(text)),'Unreferenced recording: '+text);
   assert(size>0 && offset>=0 && fs.statSync(path.join(root,file)).size>=offset+size,file);
 }
 const current=progress.fresh();
-assert.equal(current.version,60);
+assert.equal(current.version,90);
 const legacy=JSON.parse(JSON.stringify(current));
 legacy.version=36;legacy.activeChapter='meadow';
 for(const id of ids.slice(6))delete legacy.chapters[id];
@@ -81,5 +81,5 @@ current.chapters.festival.completed=3;
 assert.equal(progress.restore(current,legacy).chapters.festival.completed,3);
 if(process.argv.includes('--missing'))console.log(JSON.stringify(missing,null,2));
 else console.log({courses:ids.length,games:titles.size,rounds,paths,retries,boardMoves:boards,
-  lines:lines.size,recorded:Object.keys(clips).length,missing:missing.length,characters:missing.join('').length});
+  lines:lines.size,recorded:lines.size-missing.length,missing:missing.length,characters:missing.join('').length});
 if(process.argv.includes('--release'))assert.equal(missing.length,0,'Record all pending lines before release.');

@@ -11,6 +11,7 @@ const courseGroups = {
   '说明与转述': ['treasure','help','invite','lostcup','sandwich','message'],
   '商量与回应': ['choice','blocks','rules','interview']
  },
+ math: ForestMath.filters,
  partner: {
   '接话与表达': ['chat','raindrop','reporter','words','host'],
   '问清与核对': ['clarify','invitecard','repair','courier','lostfound'],
@@ -20,11 +21,12 @@ const courseGroups = {
   '商量与边界': ['meadow','join','pause','mend','festival']
  }
 };
-const trackOf=id=>PartnerCourses[id]?'partner':isExpression(id)?'expression':'logic';
+const trackOf=id=>ForestMath.all[id]?'math':PartnerCourses[id]?'partner':isExpression(id)?'expression':'logic';
 const trackInfo={
  logic:['思维探险','探险','章','观察与推理'],
  expression:['表达练习','表达','课','小小讲述家'],
- partner:['伙伴互动','伙伴','课','轮流与合作']
+ partner:['伙伴互动','伙伴','课','轮流与合作'],
+ math:['森林数学','数学','关','数感与策略']
 };
 const levelNames = ['','起步','进阶','挑战','综合'];
 function courseProgress(c) {
@@ -36,7 +38,7 @@ function courseAction(c) {
  if (p.challengeSkipped) return PartnerCourses[c.id]?'和家人试试':'回来试试挑战';
  if (p.completed === c.lessons.length) return '再玩一次';
  if (p.completed) return '继续这一课';
- return PartnerCourses[c.id]?'和伙伴玩':isExpression(c.id)?'开始讲故事':'开始这一课';
+ return ForestMath.all[c.id]?'开始玩数学':PartnerCourses[c.id]?'和伙伴玩':isExpression(c.id)?'开始讲故事':'开始这一课';
 }
 function renderCourseHome(){
  const c=currentChapter(),p=progress(),current=trackOf(chapterId);
@@ -62,7 +64,7 @@ function renderCourseHome(){
   function showGroup(label) {
    controls.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skill===label)));
    const items = courses.filter(ch=>label==='全部'||groups[label].includes(ch.id));
-   $('.course-picker-note').textContent = `共 ${items.length} 课 · ${track==='partner'?'可按兴趣跳着玩。亲子练习可跳过。':track==='expression'?'难度供参考，自由选课。':'选一课继续上次的进度。'}`;
+   $('.course-picker-note').textContent = `共 ${items.length} ${trackInfo[track][2]} · ${track==='math'?'任选一关，动手试试。':track==='partner'?'可按兴趣跳着玩。亲子练习可跳过。':track==='expression'?'难度供参考，自由选课。':'选一课继续上次的进度。'}`;
    $('.course-catalogue').innerHTML=items.map(ch=>{
     const skill = Object.keys(groups).find(k=>groups[k].includes(ch.id));
     const level = track==='partner'?(ch.stage||'入门'):levelNames[ch.expressionLevel];
@@ -70,7 +72,7 @@ function renderCourseHome(){
     return `<button class="secondary course-choice" data-chapter="${ch.id}" ${ch.id===chapterId?'aria-current="true"':''}>
      <small>${trackInfo[track][1]} ${number} · ${courseProgress(ch)}</small>
      <strong>${ch.name}</strong><span>${skill}${level?' · '+level:''}</span>
-     <span>${ch.subtitle.replace('表达篇 · ','')}</span><b>${track==='partner'&&!PartnerLines.ready(ch)?'亲子共读':courseAction(ch)} →</b></button>`;
+     <span>${ch.subtitle.replace('表达篇 · ','')}</span><b>${(track==='partner'&&!PartnerLines.ready(ch)||track==='math'&&!ForestMath.ready(ch))?'亲子共读':courseAction(ch)} →</b></button>`;
    }).join('');
    document.querySelectorAll('[data-chapter]').forEach(b=>b.onclick=()=>{const id=b.dataset.chapter;$('#course-picker').close();selectChapter(id);start(progress().completed===lessons.length?0:progress().completed);});
   }
