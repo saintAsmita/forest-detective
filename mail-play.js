@@ -33,7 +33,7 @@ function mailBoard(){
  const controls=['mail-plan','mail-gap'].includes(l.type)?`<div class="mail-direction-pad" aria-label="选择方向">${Object.entries(MAIL_DIRECTIONS).map(([id,d])=>`<button data-mail-direction="${id}" class="mail-direction ${selected.has(id)?'selected':''}" aria-label="向${d.name}" ${solved||(l.type==='mail-plan'&&mailMoves.length>=l.limit)?'disabled':''}>${d.symbol}</button>`).join('')}</div>${l.type==='mail-plan'?`<div class="mail-edit"><span>${mailMoves.length} / ${l.limit} 步</span><button id="mail-undo" ${solved||!mailMoves.length?'disabled':''}>↶ 撤回一步</button><button id="mail-clear" ${solved||!mailMoves.length?'disabled':''}>重新排</button></div>`:''}`:'';
  return `<div class="mail-scene"><div class="mail-map" style="--cols:${l.cols}" aria-label="送信地图，上方为上，下方为下">${map}</div><div class="mail-plan-panel"><p class="mail-route-label">路线卡 · 从左往右走</p>${routes}${controls}<p class="mail-legend">${l.pickup!==undefined?'✉ 先取信，再送到信箱':'每个箭头走一格'}${l.blocks.length?' · 绕开池塘':''}</p></div></div>`;
 }
-function mailChanged(){mailPreview=null;$('#feedback').hidden=true;refreshBoard();}
+function mailChanged(){mailPreview=null;$('#feedback').hidden=true;choiceChanged();}
 function bindMailBoard(){
  const l=lessons[step];
  document.querySelectorAll('[data-mail-cell]').forEach(b=>b.onclick=()=>{if(solved||l.type!=='mail-trace')return;selected=new Set([b.dataset.mailCell]);mailChanged();});

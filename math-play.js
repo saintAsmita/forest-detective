@@ -141,6 +141,12 @@ window.MathPlay=(()=>{
  function render(){
   const c=currentChapter(), lesson=c.lessons[step],key=c.id+'/'+step, voiced=F.ready(c);
   const isMatch=[26,27,30].includes(c.n);
+  // Only these boards take a single answer. A number after moving pieces
+  // (7, 8, 21) or choosing an equation (23) is part of a longer task.
+  const single=[1,2,3,4,5,6,10,14,18,25].includes(c.n);
+  const smallLights=c.n===1&&step<2;
+  const hintText=smallLights?'只数亮着的星星，小圆点不用数。':c.hint;
+  const hintAudio=smallLights?c.rule:c.hint;
   let q,s,history,rotation,done,layer;
   $('#main').innerHTML=`
    <div class="lesson-head"><button class="back" id="back">← 返回营地</button>
@@ -154,7 +160,7 @@ window.MathPlay=(()=>{
     <div class="m-status" role="status" hidden></div>
     <div class="m-tools"><button id="m-undo">↶ 退一步</button><button id="m-reset">重新来</button><button id="m-change">换一题</button></div>
    </section>
-   <div class="partner-dock"><button class="secondary" id="m-hint">帮我想想</button><p>${c.group} · 不限时</p><button class="primary" id="m-check">检查一下</button></div>`;
+   <div class="partner-dock"><button class="secondary" id="m-hint">帮我想想</button><p>${c.group} · 不限时</p><span id="m-pick-note" class="pick-note" hidden>点一下选答案</span><button class="primary" id="m-check">检查一下</button></div>`;
   const stage=$('.m-stage'),status=$('.m-status'),go=$('#m-check');
   const announce=(text,spoken=text,ok=false)=>{
    status.hidden=false;status.classList.toggle('ok',ok);status.textContent=text;
@@ -167,7 +173,13 @@ window.MathPlay=(()=>{
    $('#m-undo').disabled=done||!history.length;
    $('#m-hint').disabled=done;
    go.textContent=done?(step===5?'领取徽章 →':'下一题 →'):isMatch?(s.result?'再来一局':'轮到你了'):'检查一下';
-   go.disabled=isMatch&&!done&&!s.result;
+   go.hidden=single&&!done;
+   $('#m-pick-note').hidden=!go.hidden;
+   go.disabled=go.hidden||(isMatch&&!done&&!s.result);
+   if(single&&!done&&s.a!==null){
+    const picked=stage.querySelector('[data-m="a"][aria-pressed=true]');
+    picked.setAttribute('aria-invalid','true');
+   }
   };
   function reset(change){
    stopAudio();
@@ -197,14 +209,17 @@ window.MathPlay=(()=>{
     save();draw();
     const explanation=c.n===28?'最短路线 '+q.goal+' 步。':c.n===29?'最多可以收获 '+q.goal+' 个果子。':
      c.n===30&&!F.trio(s.grid)?'平局，守住啦！':c.n===20?'只用了 '+q.goal+' 块。':'';
-    announce(explanation+c.endingText,c.endingText,true);
+    if(single)chime();
+    const message=c.n===1?'数对啦！有 '+q.lights.length+' 颗星星亮着。':(single?'答对啦！':'')+explanation+c.endingText;
+    announce(message,c.endingText,true);
    }else{
+    if(single)draw();
     progress().mistakes[step]++;save();
     if(s.result){draw();announce(s.result==='loss'?F.loss:F.draw);return;}
     const tip=c.n===7&&s.marks.length!==q.give?'先送够指定的数量。':c.n===8&&s.marks.length!==q.answer?'还有空位，先种满花圃。':
      c.n===21&&q.total-s.marks.length>1?'还有叶子可以配对。':c.n===24&&s.grid.includes(0)?'还有格子没种花。':
      c.n===20&&F.sum(s.grid)>q.goal?'试试再少用几块积木。':[28,29].includes(c.n)&&s.path.at(-1)!==q.w*q.w-1?'先走到右下角的小屋。':F.again;
-    announce(tip+' '+c.hint,c.hint);
+    announce(single?'再试试。'+hintText:tip+' '+hintText,hintAudio);
    }
   }
   // The same controls support a tap or a pointer drag. Only the small
@@ -240,11 +255,13 @@ window.MathPlay=(()=>{
    const cmd=b.dataset.m, j=Number(b.dataset.v);
    if(cmd==='layers'){layer=(layer+1)%(Math.max(...q.blocks)+1);rotation=0;draw();return;}
    if(cmd==='spin'){rotation=(rotation+1)%4;draw();return;}
-   if(done||s.result)return;
+   if(done||s.result||(single&&cmd==='a'&&s.a===j))return;
    stopAudio();status.hidden=true;
    history.push(JSON.parse(JSON.stringify(s)));if(history.length>120)history.shift();
-   F.move(q,s,cmd,j);draw();
-   if(s.result)check();
+   F.move(q,s,cmd,j);
+   if((single&&cmd==='a')||s.result)check();
+   else draw();
+   if(e.detail===0&&done)go.focus({preventScroll:true});
    else if(e.detail===0)stage.querySelector(`[data-m="${cmd}"][data-v="${j}"]`)?.focus({preventScroll:true});
   };
   $('#m-undo').onclick=()=>{if(!done&&history.length){stopAudio();s=history.pop();status.hidden=true;draw();}};
@@ -252,7 +269,7 @@ window.MathPlay=(()=>{
   $('#m-change').onclick=()=>reset(true);
   $('#back').onclick=home;
   if(voiced)$('#listen').onclick=()=>speak('q'+step);
-  $('#m-hint').onclick=()=>{progress().hints[step]++;save();announce(c.hint);};
+  $('#m-hint').onclick=()=>{progress().hints[step]++;save();announce(hintText,hintAudio);};
   go.onclick=()=>{if(!done&&s.result)reset(false);else check();};
   reset(false);
  }

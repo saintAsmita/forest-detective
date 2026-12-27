@@ -31,7 +31,7 @@ function bindTrainBoard(){
  const l=lessons[step];
  document.querySelectorAll('#board [data-choice]').forEach(b=>{
   b.disabled=solved;
-  b.onclick=()=>{if(solved)return;selected=new Set([b.dataset.choice]);refreshBoard();};
+  b.onclick=()=>{if(solved)return;selected=new Set([b.dataset.choice]);choiceChanged();};
   if(l.type!=='slots'||solved)return;
   b.onpointerdown=e=>{
    const choice=b.dataset.choice,x=e.clientX,y=e.clientY;let ghost=null;

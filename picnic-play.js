@@ -35,7 +35,7 @@ function bindPicnicBoard(){
  const serve=dish=>{if(solved)return;if(!selected.size){toast('先选一颗点心，再选它要去的盘子。');return;}movePicnicToken([...selected][0],dish);};
  document.querySelectorAll('[data-serve]').forEach(b=>b.onclick=e=>{e.stopPropagation();serve(b.dataset.serve);});
  document.querySelectorAll('[data-dish]').forEach(b=>b.onclick=e=>{if(!e.target.closest('button'))serve(b.dataset.dish);});
- document.querySelectorAll('[data-picnic-answer]').forEach(b=>b.onclick=()=>{if(solved)return;selected=new Set([b.dataset.picnicAnswer]);$('#feedback').hidden=true;refreshBoard();});
+ document.querySelectorAll('[data-picnic-answer]').forEach(b=>b.onclick=()=>{if(solved)return;selected=new Set([b.dataset.picnicAnswer]);$('#feedback').hidden=true;choiceChanged();});
  document.querySelectorAll('[data-picnic-tray]').forEach(b=>b.onclick=()=>{if(solved)return;const id=b.dataset.picnicTray;if(selected.has(id))selected.delete(id);else if(selected.size<2)selected.add(id);else{toast('先取消一盘，再换另一盘。');return;}$('#feedback').hidden=true;refreshBoard();});
  $('#check').disabled=solved?false:l.type==='picnic-share'?Object.keys(placements).length!==l.items.length:l.type==='picnic-combine'?selected.size!==2:selected.size!==1;
 }
