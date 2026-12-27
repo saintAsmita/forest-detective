@@ -61,8 +61,17 @@ def fetch_audio(text, key, host):
                    input=dict(text=spoken(text), voice='Cherry', language_type='Chinese'))
     req = Request('https://' + host + API, data=json.dumps(payload).encode(),
                   headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
-    with opener.open(req, timeout=90) as response:
-        value = json.load(response)
+    # Only retry an explicit rate rejection. A timeout can represent a
+    # completed billable request, so it is not retried automatically.
+    for attempt in range(4):
+        try:
+            with opener.open(req, timeout=90) as response:
+                value = json.load(response)
+            break
+        except HTTPError as error:
+            if error.code != 429 or attempt == 3:
+                raise
+            time.sleep(2 ** (attempt + 1))
     parts = urlsplit(value['output']['audio']['url'])
     if (not parts.hostname or not parts.hostname.endswith('.aliyuncs.com')
             or parts.username or parts.password or parts.port or parts.scheme not in ('http', 'https')):
@@ -189,7 +198,7 @@ def main():
                 src = args.key_file.expanduser().resolve()
                 if ROOT in src.parents or not src.is_file():
                     arg.error('密钥文件必须位于项目外，且本机可读')
-                keys = set(re.findall(r'sk-[A-Za-z0-9_-]+', src.read_text()))
+                keys = set(re.findall(r'sk-[A-Za-z0-9._-]+', src.read_text()))
                 if len(keys) == 1:
                     key = keys.pop()
             if not key:
