@@ -12,9 +12,12 @@ const courseGroups = {
   '商量与回应': ['choice','blocks','rules','interview']
  },
  partner: {
-  '接话与商量': ['chat','meadow'],
-  '倾听与确认': ['clarify','listen'],
-  '换位与应变': ['viewpoint','relay']
+  '接话与表达': ['chat','raindrop','reporter','words','host'],
+  '问清与核对': ['clarify','invitecard','repair','courier','lostfound'],
+  '倾听与执行': ['listen','postcard','echo','changes','rehearsal'],
+  '换位与理解': ['viewpoint','window','evidence','feelings','newfriend'],
+  '合作与应变': ['relay','trail','signal','rematch','detour'],
+  '商量与边界': ['meadow','join','pause','mend','festival']
  }
 };
 const trackOf=id=>PartnerCourses[id]?'partner':isExpression(id)?'expression':'logic';
@@ -59,15 +62,15 @@ function renderCourseHome(){
   function showGroup(label) {
    controls.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skill===label)));
    const items = courses.filter(ch=>label==='全部'||groups[label].includes(ch.id));
-   $('.course-picker-note').textContent = `共 ${items.length} 课 · ${track==='partner'?'先点选听一听，再确认。亲子练习可跳过。':track==='expression'?'难度供参考，自由选课。':'选一课继续上次的进度。'}`;
+   $('.course-picker-note').textContent = `共 ${items.length} 课 · ${track==='partner'?'可按兴趣跳着玩。亲子练习可跳过。':track==='expression'?'难度供参考，自由选课。':'选一课继续上次的进度。'}`;
    $('.course-catalogue').innerHTML=items.map(ch=>{
     const skill = Object.keys(groups).find(k=>groups[k].includes(ch.id));
-    const level = levelNames[ch.expressionLevel];
+    const level = track==='partner'?(ch.stage||'入门'):levelNames[ch.expressionLevel];
     const number = courses.indexOf(ch) + 1;
     return `<button class="secondary course-choice" data-chapter="${ch.id}" ${ch.id===chapterId?'aria-current="true"':''}>
      <small>${trackInfo[track][1]} ${number} · ${courseProgress(ch)}</small>
      <strong>${ch.name}</strong><span>${skill}${level?' · '+level:''}</span>
-     <span>${ch.subtitle.replace('表达篇 · ','')}</span><b>${courseAction(ch)} →</b></button>`;
+     <span>${ch.subtitle.replace('表达篇 · ','')}</span><b>${track==='partner'&&!PartnerLines.ready(ch)?'亲子共读':courseAction(ch)} →</b></button>`;
    }).join('');
    document.querySelectorAll('[data-chapter]').forEach(b=>b.onclick=()=>{const id=b.dataset.chapter;$('#course-picker').close();selectChapter(id);start(progress().completed===lessons.length?0:progress().completed);});
   }

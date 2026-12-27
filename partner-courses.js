@@ -162,10 +162,44 @@ window.PartnerCourses = (() => {
       ['好，我可以自己继续画吗？','可以，帮我留出贴树叶的地方好吗？','好，我画在另一边。','谢谢你给我留位置。','我还不清楚要留哪里。','左下角那一小块就够了。']])
     ],{first:'和家人选一个想玩的游戏。一个人发出邀请，另一个人按自己的想法回答。',swap:'交换角色。这次可以试试说“我想等一等”，听听对方怎么接。',example:'要一起画画吗？ → 我想先看看。 → 好，你想加入时可以告诉我。',takeaway:'可以说愿意，也可以说想等一等。听清彼此的意思，再商量下一步。'});
 
-  const courses=[chat,ask,listen,view,swap,meet];
+  const courses=[chat,ask,listen,view,swap,meet,
+    ...window.partnerAdventures({course,choice,retry,turn,nameOf})];
   return Object.fromEntries(courses.map((c,i)=>{
     c.number=String(31+i).padStart(3,'0');
     c.tag='伙伴互动 · 第 '+(i+1)+' 课';
     return [c.id,c];
   }));
+})();
+
+// These functions are shared by playback and the offline recording checklist.
+window.PartnerLines = (()=>{
+  const chat=(c,l)=>l.chat||c.id==='chat'||c.id==='meadow';
+  const prompt=node=>node.line+' '+node.ask;
+  const finalAsk=(c,l)=>chat(c,l)?'同一句话，也可以换个说法。':'一起完成啦！';
+  const practice=p=>p.first+' 交换角色 '+p.swap;
+  const example=p=>p.example.replaceAll('→','。');
+  const ending=(c,skip)=>(skip?'今天先玩到这里，回营地可以再试。':c.endingText)+c.endingQuestion;
+  function lines(c){
+    const result=new Set([ending(c,false),ending(c,true)]);
+    for(const l of c.lessons){
+      function visit(node){
+        result.add(prompt(node));result.add(node.hint);
+        for(const o of node.options){
+          result.add(o.say);
+          if(o.tip)result.add(o.tip);
+          else if(typeof o.next==='string')result.add(o.next+' '+finalAsk(c,l));
+          else visit(o.next);
+        }
+      }
+      if(l.practice){result.add(practice(l.practice));result.add(example(l.practice));}
+      else visit(l.root);
+    }
+    return [...result];
+  }
+  const status=new WeakMap();
+  function ready(c){
+    if(!status.has(c))status.set(c,lines(c).every(text=>Object.hasOwn(PartnerClips,text)));
+    return status.get(c);
+  }
+  return {chat,prompt,finalAsk,practice,example,ending,lines,ready};
 })();

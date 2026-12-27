@@ -19,6 +19,17 @@ window.PartnerPlay = (() => {
   const colorText={red:'红',gold:'黄',blue:'蓝',green:'绿'};
   const iconText={leaf:'叶子',flower:'花',star:'星星',berry:'果子',bell:'铃铛',mushroom:'蘑菇'};
   const label=key=>{const [shape,color]=key.split('-');return colorText[color]+iconText[shape];};
+  function board(node,choices){
+    return node.map.map((icon,j)=>{
+      const i=choices.findIndex(o=>o.icon===icon), pos=node.walk.indexOf(j);
+      const here=j===node.walk.at(-1);
+      const mark=here?'<b aria-hidden="true">🐾</b>':pos<0?'':'<b aria-hidden="true">'+(pos+1)+'</b>';
+      const attrs='aria-label="第'+(Math.floor(j/3)+1)+'行第'+(j%3+1)+'列，'+label(icon)+(here?'，当前位置':pos>=0?'，走过':'')+'"';
+      const content=art(icon)+'<span>'+label(icon)+'</span>'+mark;
+      if(i>=0)return `<button type="button" ${attrs} aria-pressed="false" data-partner-choice="${i}">${content}</button>`;
+      return `<div role="img" ${attrs} class="${here?'here':pos>=0?'visited':''}">${content}</div>`;
+    }).join('');
+  }
   function row(node){
     if(node.display&&!node.tiles)return `<div class="partner-display">${node.display.map(key=>`<span>${art(key)}${label(key)}</span>`).join('')}</div>`;
     if(!node.slots)return '';
@@ -48,7 +59,7 @@ window.PartnerPlay = (() => {
   }
   async function say(text,automatic=false){
     stop();
-    if(!state.sound||!text)return;
+    if(!state.sound||!text||!PartnerLines.ready(currentChapter()))return;
     const note=$('#partner-voice-note');
     if(note)note.hidden=true;
     const playing={audio:new Audio(),url:null};
@@ -81,8 +92,7 @@ window.PartnerPlay = (() => {
   }
   function read(file,automatic){
     const c=currentChapter();
-    const endingLine=progress().challengeSkipped?'今天先玩到这里，回营地可以再试。':c.endingText;
-    say(file==='ending'?endingLine+c.endingQuestion:cue,automatic);
+    say(file==='ending'?PartnerLines.ending(c,progress().challengeSkipped):cue,automatic);
   }
   function shuffled(options){
     const copy=options.slice();
@@ -94,14 +104,14 @@ window.PartnerPlay = (() => {
   }
   function render(){
     const c=currentChapter(), l=lessons[step], family=l.practice, name=names[c.friend];
-    const chat=['chat','meadow'].includes(c.id);
+    const chat=PartnerLines.chat(c,l), voiced=PartnerLines.ready(c);
     let node=l.root, chosen=null, trail=[], round=1;
     $('#main').innerHTML=`<div class="lesson-head">
       <button class="back" id="back">← 返回营地</button>
       <div class="progress-wrap"><div class="progress-label"><span>伙伴互动 · ${c.name}</span><span>${step+1} / 6</span></div>
       <div class="progress"><span style="width:${step/6*100}%"></span></div></div></div>
       <section class="partner-board">
-        <div class="partner-title"><h1>${l.title}</h1><button class="listen" id="listen">♫ 听一听</button></div>
+        <div class="partner-title"><h1>${l.title}</h1><button class="listen" id="listen" ${voiced?'':'hidden'}>♫ 听一听</button>${voiced?'':'<small class="partner-read">亲子共读</small>'}</div>
         <div id="partner-voice-note" hidden>配音暂时无法播放，请联网重试。</div>
         <div id="partner-last" hidden></div><div class="partner-body"><div class="partner-scene">
           <div class="partner-glade"><img alt="" src="./assets/${c.friend}.png"><span>${name}</span></div>
@@ -149,11 +159,11 @@ window.PartnerPlay = (() => {
       log.hidden=!trail.length;
       log.open=false;
       log.querySelector('ol').innerHTML=trail.map(t=>`<li><b>${name}</b> ${t[0]}<br><b>我</b> ${t[1]}</li>`).join('');
-      cue=node.line+' '+node.ask;
+      cue=PartnerLines.prompt(node);
       if(family){
-        options.innerHTML=`<p class="partner-swap">${family.swap}</p><details id="partner-example"><summary>听一种玩法</summary><p>${family.example}</p></details>`;
-        cue+=' '+family.swap;
-        $('#partner-example').ontoggle=e=>{if(e.target.open)say(family.example.replaceAll('→','。'));else stop();};
+        options.innerHTML=`<p class="partner-swap">${family.swap}</p><details id="partner-example"><summary>${voiced?'听':'看'}一种玩法</summary><p>${family.example}</p></details>`;
+        cue=PartnerLines.practice(family);
+        $('#partner-example').ontoggle=e=>{if(e.target.open)say(PartnerLines.example(family));else stop();};
         $('#partner-note').textContent='不方便一起玩时，可以下次再来。';
         help.textContent='先跳过';
         help.onclick=()=>{
@@ -166,7 +176,8 @@ window.PartnerPlay = (() => {
       }
       if(node.done){
         complete();
-        options.innerHTML='';
+        options.className=node.map?'partner-grid':'';
+        options.innerHTML=node.map?board(node,[]):'';
         go.disabled=false;
         go.textContent=step===4?'换你们玩 →':'下一题 →';
         go.onclick=()=>start(step+1);
@@ -178,17 +189,17 @@ window.PartnerPlay = (() => {
       const choices=shuffled(node.options);
       go.disabled=true;
       go.textContent=chat?'这样说 →':node.tiles?'就这样 →':'选好了 →';
-      $('#partner-note').textContent='先点一张卡听一听，选好后再确认。';
+      $('#partner-note').textContent=node.map?'选脚印旁边的一格，再确认。':voiced?'先点一张卡听一听，选好后再确认。':'先点一张卡，选好后再确认。';
       help.textContent='帮我想想';
       help.onclick=()=>{
         progress().hints[step]++;save();
         note(node.hint);
       };
-      options.className=node.tiles?'picture-choices':'word-choices';
-      options.innerHTML=choices.map((opt,i)=>`<button type="button" aria-pressed="false" data-partner-choice="${i}">${opt.icon?art(opt.icon):'<i></i>'}<span>${opt.say}</span></button>`).join('');
+      options.className=node.map?'partner-grid':node.tiles?'picture-choices':'word-choices';
+      options.innerHTML=node.map?board(node,choices):choices.map((opt,i)=>`<button type="button" aria-pressed="false" data-partner-choice="${i}">${opt.icon?art(opt.icon):'<i></i>'}<span>${opt.say}</span></button>`).join('');
       const buttons=Array.from(options.querySelectorAll('button'));
-      buttons.forEach((el,i)=>el.onclick=()=>{
-        chosen=choices[i];
+      buttons.forEach(el=>el.onclick=()=>{
+        chosen=choices[Number(el.dataset.partnerChoice)];
         buttons.forEach(b=>b.setAttribute('aria-pressed',String(el===b)));
         tip.hidden=true;
         go.disabled=false;
@@ -208,8 +219,9 @@ window.PartnerPlay = (() => {
         trail.push([node.line,chosen.say]);
         if(typeof chosen.next==='string'){
           const completed=node.chain||[...(node.trail||[]),chosen.icon];
-          node={done:true,line:chosen.next,ask:chat?'同一句话，也可以换个说法。':'一起完成啦！',
-            slots:node.slots,trail:completed,breakAt:node.breakAt};
+          node={done:true,line:chosen.next,ask:PartnerLines.finalAsk(c,l),
+            slots:node.slots,trail:completed,breakAt:node.breakAt,
+            map:node.map,walk:node.map?[...node.walk,node.destination]:null};
         }else{node=chosen.next;round++;}
         showTurn();
         reveal();
